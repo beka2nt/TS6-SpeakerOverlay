@@ -181,9 +181,32 @@ namespace TS6_SpeakerOverlay.Services
 
         private void HandleConnectStatusChanged(JsonNode? payload)
         {
+            const int connectionDisconnected = 0;
             const int connectionEstablished = 4;
             int connectionId = GetInt(payload?["connectionId"]);
-            if (connectionId <= 0 || GetInt(payload?["status"]) != connectionEstablished) return;
+            if (connectionId <= 0) return;
+
+            int status = GetInt(payload?["status"]);
+            if (status == connectionDisconnected)
+            {
+                bool removed = false;
+                lock (_stateSync)
+                {
+                    int removedCount = _cachedServers.RemoveAll(server => server.ConnectionId == connectionId);
+                    if (removedCount > 0)
+                    {
+                        removed = true;
+                        foreach (var key in _recentMoves.Keys.Where(k => k.ConnectionId == connectionId).ToArray())
+                            _recentMoves.Remove(key);
+                        foreach (var key in _recentTalkStates.Keys.Where(k => k.ConnectionId == connectionId).ToArray())
+                            _recentTalkStates.Remove(key);
+                    }
+                }
+                if (removed) PublishServerSnapshots();
+                return;
+            }
+
+            if (status != connectionEstablished) return;
 
             lock (_stateSync)
             {
@@ -334,7 +357,7 @@ namespace TS6_SpeakerOverlay.Services
                     {
                         ClientId = clientId,
                         ChannelId = newCh,
-                        Name = clientName ?? $"成员 #{clientId}",
+                        Name = clientName ?? FormatFallbackMemberName(clientId),
                         ClientUniqueIdentifier = clientUniqueIdentifier,
                         ServerAvatarPath = Ts6AvatarCache.ResolveServerAvatarPath(
                             server.UniqueIdentifier,
@@ -364,7 +387,7 @@ namespace TS6_SpeakerOverlay.Services
 
             if (membershipJoined.HasValue && connectionId != 0 && clientId != 0)
                 OnServerMembershipChanged?.Invoke(connectionId, clientId,
-                    clientName ?? $"成员 #{clientId}", membershipJoined.Value);
+                    clientName ?? FormatFallbackMemberName(clientId), membershipJoined.Value);
 
             if (connectionId != 0)
             {
@@ -404,12 +427,9 @@ namespace TS6_SpeakerOverlay.Services
 
             if (props != null && clientId != 0)
             {
-                bool? inputMuted = null;
-                if (props["inputMuted"] != null) inputMuted = props["inputMuted"]?.GetValue<bool>();
-                bool? outputMuted = null;
-                if (props["outputMuted"] != null) outputMuted = props["outputMuted"]?.GetValue<bool>();
-                bool? away = null;
-                if (props["away"] != null) away = props["away"]?.GetValue<bool>();
+                bool? inputMuted = TryGetBool(props["inputMuted"], out bool parsedInputMuted) ? parsedInputMuted : null;
+                bool? outputMuted = TryGetBool(props["outputMuted"], out bool parsedOutputMuted) ? parsedOutputMuted : null;
+                bool? away = TryGetBool(props["away"], out bool parsedAway) ? parsedAway : null;
                 bool avatarChanged = props["flagAvatar"] != null;
 
                 if (inputMuted.HasValue || outputMuted.HasValue || away.HasValue || avatarChanged)
@@ -488,6 +508,12 @@ namespace TS6_SpeakerOverlay.Services
 
                 return matches.Length == 1 ? matches[0].ConnectionId : 0;
             }
+        }
+
+        private static string FormatFallbackMemberName(int clientId)
+        {
+            string format = Helpers.LanguageHelper.GetString("Lang_Notify_MemberFallback");
+            return format == "Lang_Notify_MemberFallback" ? $"Member #{clientId}" : string.Format(format, clientId);
         }
 
         private static string? GetMovedClientName(JsonNode payload)
@@ -634,10 +660,21 @@ namespace TS6_SpeakerOverlay.Services
             return int.TryParse(value?.ToString(), out int result) ? result : 0;
         }
 
-        private static bool GetBool(JsonNode? value)
+        internal static bool TryGetBool(JsonNode? value, out bool result)
         {
-            return bool.TryParse(value?.ToString(), out bool result) && result;
+            result = false;
+            if (value is not JsonValue jsonValue) return false;
+            if (jsonValue.TryGetValue(out bool boolValue)) { result = boolValue; return true; }
+            if (jsonValue.TryGetValue(out int intValue)) { result = intValue != 0; return true; }
+            if (jsonValue.TryGetValue(out string? text))
+            {
+                if (bool.TryParse(text, out bool parsedBool)) { result = parsedBool; return true; }
+                if (int.TryParse(text, out int parsedInt)) { result = parsedInt != 0; return true; }
+            }
+            return false;
         }
+
+        private static bool GetBool(JsonNode? value) => TryGetBool(value, out bool result) && result;
 
         private void ScheduleRefresh()
         {

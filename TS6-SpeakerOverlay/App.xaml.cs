@@ -146,6 +146,7 @@ namespace TS6_SpeakerOverlay
         {
             _launchTimer?.Stop();
             if (_config != null) _config.PropertyChanged -= Config_PropertyChanged;
+            ConfigService.Flush();
             _showRequest?.Dispose();
             if (_instanceMutex != null)
             {

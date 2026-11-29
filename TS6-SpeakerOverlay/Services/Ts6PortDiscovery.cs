@@ -78,16 +78,52 @@ internal sealed class WindowsTs6PortDiscovery : ITs6PortDiscovery
         }
     }
 
+    internal static IReadOnlyList<int> SelectTrustedProcessIds<TProcess>(
+        IEnumerable<TProcess> processes,
+        Func<TProcess, int> getId,
+        Func<TProcess, int> getSessionId,
+        Func<TProcess, string?> getPath,
+        int currentSessionId,
+        Func<string, bool>? verifyPublisher = null)
+    {
+        var trusted = new List<int>();
+        Exception? accessError = null;
+        foreach (var process in processes)
+        {
+            try
+            {
+                int sessionId = getSessionId(process);
+                if (sessionId != currentSessionId) continue;
+                string? path = getPath(process);
+                if (string.IsNullOrEmpty(path)) continue;
+                if (TeamSpeakProcessIdentity.IsTrustedProcess(sessionId, currentSessionId, path, verifyPublisher))
+                    trusted.Add(getId(process));
+            }
+            catch (InvalidOperationException)
+            {
+                // Process exited between enumeration and inspection.
+            }
+            catch (Exception error) when (error is Win32Exception or UnauthorizedAccessException or IOException)
+            {
+                accessError ??= error;
+            }
+        }
+        if (trusted.Count == 0 && accessError != null) throw accessError;
+        return trusted;
+    }
+
     private static IReadOnlyList<int> ReadTeamSpeakIds()
     {
         var processes = Process.GetProcessesByName("TeamSpeak");
         using var current = Process.GetCurrentProcess();
         try
         {
-            return processes.Where(process => process.SessionId == current.SessionId
-                && process.MainModule?.FileName is string path
-                && TeamSpeakProcessIdentity.IsTrustedProcess(process.SessionId, current.SessionId, path))
-                .Select(process => process.Id).ToArray();
+            return SelectTrustedProcessIds(
+                processes,
+                process => process.Id,
+                process => process.SessionId,
+                process => process.MainModule?.FileName,
+                current.SessionId);
         }
         finally { foreach (var process in processes) process.Dispose(); }
     }

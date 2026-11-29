@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -8,21 +7,33 @@ namespace TS6_SpeakerOverlay.Models
 {
     public partial class User : ObservableObject
     {
+        private static readonly string[] NamePalette =
+        [
+            "#EB459E", "#F1C40F", "#E91E63", "#9B59B6",
+            "#3498DB", "#1ABC9C", "#E67E22", "#E74C3C"
+        ];
+
         [ObservableProperty] 
         [NotifyPropertyChangedFor(nameof(Initials))] // 名字变了，首字母也要变
+        [NotifyPropertyChangedFor(nameof(NameColor))]
         private string _name = string.Empty;
 
         [ObservableProperty] private bool _isTalking;
         [ObservableProperty] private bool _isTalkerVisible;
+        private readonly object _talkDelaySync = new();
         private CancellationTokenSource? _talkVisibilityDelay;
 
         partial void OnIsTalkingChanging(bool value)
         {
             if (!value) return;
 
-            _talkVisibilityDelay?.Cancel();
-            _talkVisibilityDelay?.Dispose();
-            _talkVisibilityDelay = null;
+            CancellationTokenSource? previous;
+            lock (_talkDelaySync)
+            {
+                previous = _talkVisibilityDelay;
+                _talkVisibilityDelay = null;
+            }
+            previous?.Cancel();
             IsTalkerVisible = true;
         }
 
@@ -31,51 +42,43 @@ namespace TS6_SpeakerOverlay.Models
             LastTalkTime = value ? DateTime.UtcNow : LastTalkTime;
             if (value) return;
 
-            _talkVisibilityDelay?.Cancel();
-            _talkVisibilityDelay?.Dispose();
-            _talkVisibilityDelay = new CancellationTokenSource();
-            _ = HideAfterSpeechAsync(_talkVisibilityDelay.Token);
+            var delay = new CancellationTokenSource();
+            CancellationTokenSource? previous;
+            lock (_talkDelaySync)
+            {
+                previous = _talkVisibilityDelay;
+                _talkVisibilityDelay = delay;
+            }
+            previous?.Cancel();
+            _ = HideAfterSpeechAsync(delay);
         }
 
-        private async Task HideAfterSpeechAsync(CancellationToken cancellationToken)
+        private async Task HideAfterSpeechAsync(CancellationTokenSource delay)
         {
             try
             {
-                await Task.Delay(260, cancellationToken);
-                if (!IsTalking) IsTalkerVisible = false;
+                await Task.Delay(260, delay.Token);
+                if (!IsTalking && !delay.IsCancellationRequested) IsTalkerVisible = false;
             }
             catch (OperationCanceledException)
             {
                 // 说话在淡出期间恢复时，保留当前成员并反向渐亮。
             }
+            finally
+            {
+                lock (_talkDelaySync)
+                {
+                    if (ReferenceEquals(_talkVisibilityDelay, delay)) _talkVisibilityDelay = null;
+                }
+                delay.Dispose();
+            }
         }
         [ObservableProperty] private string _clientUniqueIdentifier = string.Empty;
         [ObservableProperty] private string _serverAvatarPath = string.Empty;
 
-        // 在 User 类中添加：
+        internal static string ColorForHash(int hash) => NamePalette[(uint)hash % (uint)NamePalette.Length];
 
-// 在 User 类中添加：
-
-    public string NameColor 
-    {
-        get 
-        {
-            if (string.IsNullOrEmpty(Name)) return "#72767d"; // 默认灰
-            
-            // 简单的哈希算法，把名字转成颜色
-            int hash = Name.GetHashCode();
-            // 预设一组好看的 Discord 风格颜色
-            string[] colors = new[] 
-            { 
-                "#EB459E", "#F1C40F", "#E91E63", "#9B59B6", 
-                "#3498DB", "#1ABC9C", "#E67E22", "#E74C3C" 
-            };
-            
-            // 取绝对值防止负数，然后取模
-            int index = Math.Abs(hash) % colors.Length;
-            return colors[index];
-        }
-    }
+        public string NameColor => string.IsNullOrEmpty(Name) ? "#72767d" : ColorForHash(Name.GetHashCode());
 
         // [新增] 获取名字首字母 (用于无头像时显示)
         public string Initials 

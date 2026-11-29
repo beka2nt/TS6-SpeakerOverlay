@@ -19,7 +19,27 @@ namespace TS6_SpeakerOverlay.Views
             InitializeComponent();
             _viewModel = viewModel;
             this.DataContext = _viewModel;
+            PreviewKeyDown += SettingsWindow_PreviewKeyDown;
             _isInitialized = true;
+        }
+
+        private void SettingsWindow_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape) return;
+            if (Keyboard.FocusedElement is DependencyObject focused && FindVisualParent<System.Windows.Controls.ComboBox>(focused) is { IsDropDownOpen: true })
+                return;
+            e.Handled = true;
+            Close();
+        }
+
+        private static T? FindVisualParent<T>(DependencyObject? child) where T : DependencyObject
+        {
+            while (child != null)
+            {
+                if (child is T match) return match;
+                child = System.Windows.Media.VisualTreeHelper.GetParent(child);
+            }
+            return null;
         }
 
         private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)

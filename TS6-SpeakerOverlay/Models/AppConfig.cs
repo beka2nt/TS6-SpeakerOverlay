@@ -79,6 +79,17 @@ namespace TS6_SpeakerOverlay.Models
         [ObservableProperty] private bool _enableServerNotifications = true;
         [ObservableProperty] private bool _enableChannelNotifications = true;
         [ObservableProperty] private bool _showOnlyTalking = false;
+        [ObservableProperty] private bool _prioritizeSpeakers = false;
+        [ObservableProperty] private bool _horizontalAvatarOnly = false;
+        [ObservableProperty] private int _maxVisibleUsers = 0;
+
+        partial void OnMaxVisibleUsersChanged(int value)
+        {
+            int normalized = Math.Clamp(value, 0, 30);
+            if (normalized != value) MaxVisibleUsers = normalized;
+        }
+
+        [ObservableProperty] private bool _enableGlobalHotkeys = false;
         [ObservableProperty] private bool _isLocked = false;
         [ObservableProperty] private bool _autoStart = false;
         [ObservableProperty] private bool _autoOpenWithTeamSpeak = false;
@@ -93,24 +104,62 @@ namespace TS6_SpeakerOverlay.Models
         [ObservableProperty] private int _remoteAppPort = 5899;
         [ObservableProperty] private bool _autoDetectRemoteAppPort = true;
 
+        private string? _cachedTalkingColorKey;
+        private SolidColorBrush? _talkingBrush;
+        private SolidColorBrush? _talkingSurfaceBrush;
+        private System.Windows.Media.Effects.DropShadowEffect? _talkingGlowEffect;
+
         [JsonIgnore]
-        public SolidColorBrush TalkingBrush => new(GetTalkingColor());
+        public SolidColorBrush TalkingBrush
+        {
+            get
+            {
+                EnsureTalkingResources();
+                return _talkingBrush!;
+            }
+        }
 
         [JsonIgnore]
         public SolidColorBrush TalkingSurfaceBrush
         {
             get
             {
-                var color = GetTalkingColor();
-                return new SolidColorBrush(MediaColor.FromArgb(0x32, color.R, color.G, color.B));
+                EnsureTalkingResources();
+                return _talkingSurfaceBrush!;
             }
         }
 
         [JsonIgnore]
-        public System.Windows.Media.Effects.DropShadowEffect TalkingGlowEffect => new()
+        public System.Windows.Media.Effects.DropShadowEffect TalkingGlowEffect
         {
-            Color = GetTalkingColor(), BlurRadius = 7, ShadowDepth = 0, Opacity = 0.72
-        };
+            get
+            {
+                EnsureTalkingResources();
+                return _talkingGlowEffect!;
+            }
+        }
+
+        private void EnsureTalkingResources()
+        {
+            if (_talkingBrush != null && string.Equals(_cachedTalkingColorKey, TalkingColor, StringComparison.Ordinal))
+                return;
+
+            MediaColor color = GetTalkingColor();
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            var surface = new SolidColorBrush(MediaColor.FromArgb(0x32, color.R, color.G, color.B));
+            surface.Freeze();
+            var glow = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = color, BlurRadius = 7, ShadowDepth = 0, Opacity = 0.72
+            };
+            glow.Freeze();
+
+            _talkingBrush = brush;
+            _talkingSurfaceBrush = surface;
+            _talkingGlowEffect = glow;
+            _cachedTalkingColorKey = TalkingColor;
+        }
 
         private MediaColor GetTalkingColor()
         {
@@ -142,6 +191,10 @@ namespace TS6_SpeakerOverlay.Models
             EnableServerNotifications = true;
             EnableChannelNotifications = true;
             ShowOnlyTalking = false;
+            PrioritizeSpeakers = false;
+            HorizontalAvatarOnly = false;
+            MaxVisibleUsers = 0;
+            EnableGlobalHotkeys = false;
             IsLocked = false;
             AutoStart = false;
             AutoOpenWithTeamSpeak = false;

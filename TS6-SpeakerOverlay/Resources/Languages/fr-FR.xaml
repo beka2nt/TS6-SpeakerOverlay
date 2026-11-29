@@ -6,9 +6,6 @@
     <s:String x:Key="Lang_ServerSource">Serveur de l’overlay</s:String>
     <s:String x:Key="Lang_ServerSource_Empty">Aucun serveur connecté</s:String>
     <s:String x:Key="Lang_ServerSource_Description">Choisissez le serveur affiché par l’overlay. Le choix est enregistré automatiquement.</s:String>
-    <s:String x:Key="Lang_Language">Langue de l’interface</s:String>
-    <s:String x:Key="Lang_Language_Description">Choisissez la langue des menus et des paramètres.</s:String>
-    <s:String x:Key="Lang_InterfaceLanguage">Langue d’affichage</s:String>
     <s:String x:Key="Lang_Appearance">Apparence</s:String>
     <s:String x:Key="Lang_Appearance_Description">Ajustez la densité d’information et l’intensité visuelle.</s:String>
     <s:String x:Key="Lang_FontSize">Taille Police</s:String>
@@ -16,8 +13,6 @@
     <s:String x:Key="Lang_Spacing">Espacement</s:String>
     <s:String x:Key="Lang_Opacity">Opacité</s:String>
     <s:String x:Key="Lang_Scale">Échelle UI</s:String>
-    <s:String x:Key="Lang_Behavior">Comportement</s:String>
-    <s:String x:Key="Lang_Behavior_Description">Contrôlez l’affichage des membres et de l’activité vocale.</s:String>
     <s:String x:Key="Lang_EnableNotify">Notifications</s:String>
     <s:String x:Key="Lang_ServerNotifications">Entrées et sorties du serveur</s:String>
     <s:String x:Key="Lang_ChannelNotifications">Entrées et sorties du salon actuel</s:String>
@@ -37,7 +32,6 @@
     <s:String x:Key="Lang_Save">Terminé</s:String>
     <s:String x:Key="Lang_Unlocked">DÉVERROUILLÉ: Glisser pour déplacer</s:String>
     <s:String x:Key="Lang_PositionOverlay">Glissez ici pour placer · Ctrl+L pour verrouiller</s:String>
-    <s:String x:Key="Lang_Locked">VERROUILLÉ: Clics traversants</s:String>
     <s:String x:Key="Lang_AvatarMode">Mode Avatar</s:String>
     <s:String x:Key="Lang_AvatarMode_Description">Choisissez comment identifier les membres dans l’overlay.</s:String>
     <s:String x:Key="Lang_TalkingColor">Couleur de parole</s:String>
@@ -143,4 +137,25 @@
     <s:String x:Key="Lang_Port_Ambiguous">Plusieurs ports TS détectés. Choisissez le port en mode manuel</s:String>
     <s:String x:Key="Lang_Port_Authorization">Confirmez ou vérifiez l’autorisation Remote Apps dans TS</s:String>
     <s:String x:Key="Lang_Port_InspectionFailed">Impossible de lire les ports TS. Choisissez le port manuellement</s:String>
+    <s:String x:Key="Lang_Close">Fermer</s:String>
+    <s:String x:Key="Lang_Status_Away">Absent</s:String>
+    <s:String x:Key="Lang_Notify_MemberFallback">Membre #{0}</s:String>
+    <s:String x:Key="Lang_Tray_StatusHidden">Masqué</s:String>
+    <s:String x:Key="Lang_Tray_StatusLocked">Verrouillé</s:String>
+    <s:String x:Key="Lang_Tray_StatusUnlocked">Déverrouillé</s:String>
+    <s:String x:Key="Lang_Overlay_MoreMembers">+{0} autres</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly">Avatars en ligne horizontale</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly_Description">Aligne les avatars horizontalement en mode Avatar seul pour un HUD en haut ou en bas.</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers">Afficher les intervenants en premier</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers_Description">Place les membres qui parlent ou viennent de parler en haut des salons chargés.</s:String>
+    <s:String x:Key="Lang_MaxUsers">Membres visibles maximum</s:String>
+    <s:String x:Key="Lang_MaxUsers_Description">Limite le nombre de membres affichés simultanément (0 = illimité). Les intervenants restent visibles.</s:String>
+    <s:String x:Key="Lang_MaxUsers_Unlimited">Illimité</s:String>
+    <s:String x:Key="Lang_Hotkeys_Title">Raccourcis globaux</s:String>
+    <s:String x:Key="Lang_Hotkeys_Enable">Activer les raccourcis globaux en jeu</s:String>
+    <s:String x:Key="Lang_Hotkeys_Description">Ctrl+Alt+L bascule le verrouillage/clic traversant et Ctrl+Alt+H affiche ou masque la superposition.</s:String>
+    <s:String x:Key="Lang_Hotkeys_Active">Actif : Ctrl+Alt+L verrouillage · Ctrl+Alt+H afficher/masquer</s:String>
+    <s:String x:Key="Lang_Hotkeys_Conflict">Impossible d&apos;enregistrer les raccourcis ; une autre application les utilise peut-être.</s:String>
+    <s:String x:Key="Lang_LogViewer_Search">Filtrer les journaux…</s:String>
+    <s:String x:Key="Lang_LogViewer_Copied">Copié</s:String>
 </ResourceDictionary>

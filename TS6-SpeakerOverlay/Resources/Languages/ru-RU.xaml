@@ -6,9 +6,6 @@
     <s:String x:Key="Lang_ServerSource">Сервер оверлея</s:String>
     <s:String x:Key="Lang_ServerSource_Empty">Нет подключения</s:String>
     <s:String x:Key="Lang_ServerSource_Description">Выберите сервер для отображения в оверлее. Выбор сохраняется автоматически.</s:String>
-    <s:String x:Key="Lang_Language">Язык интерфейса</s:String>
-    <s:String x:Key="Lang_Language_Description">Выберите язык меню и окна настроек.</s:String>
-    <s:String x:Key="Lang_InterfaceLanguage">Язык отображения</s:String>
     <s:String x:Key="Lang_Appearance">Отображение</s:String>
     <s:String x:Key="Lang_Appearance_Description">Настройте плотность информации и визуальную выразительность.</s:String>
     <s:String x:Key="Lang_FontSize">Размер шрифта</s:String>
@@ -16,8 +13,6 @@
     <s:String x:Key="Lang_Spacing">Разделитель</s:String>
     <s:String x:Key="Lang_Opacity">Непрозрачность</s:String>
     <s:String x:Key="Lang_Scale">Масштабирование UI</s:String>
-    <s:String x:Key="Lang_Behavior">Поведение</s:String>
-    <s:String x:Key="Lang_Behavior_Description">Управляйте отображением участников и голосовой активности.</s:String>
     <s:String x:Key="Lang_EnableNotify">Включить уведомления</s:String>
     <s:String x:Key="Lang_ServerNotifications">Вход и выход с сервера</s:String>
     <s:String x:Key="Lang_ChannelNotifications">Вход и выход из текущего канала</s:String>
@@ -37,7 +32,6 @@
     <s:String x:Key="Lang_Save">Готово</s:String>
     <s:String x:Key="Lang_Unlocked">РАЗБЛОКИРОВАНО: Перетащите для перемещения</s:String>
     <s:String x:Key="Lang_PositionOverlay">Перетащите здесь · Ctrl+L — блокировка</s:String>
-    <s:String x:Key="Lang_Locked">ЗАБЛОКИРОВАНО: Прозрачность для кликов</s:String>
     <s:String x:Key="Lang_AvatarMode">Режим аватара</s:String>
     <s:String x:Key="Lang_AvatarMode_Description">Выберите способ отображения участников в оверлее.</s:String>
     <s:String x:Key="Lang_TalkingColor">Цвет подсветки речи</s:String>
@@ -143,4 +137,25 @@
     <s:String x:Key="Lang_Port_Ambiguous">Найдено несколько портов TS. Укажите порт вручную</s:String>
     <s:String x:Key="Lang_Port_Authorization">Подтвердите или проверьте разрешение Remote Apps в TS</s:String>
     <s:String x:Key="Lang_Port_InspectionFailed">Не удалось прочитать порты TS. Укажите порт вручную</s:String>
+    <s:String x:Key="Lang_Close">Закрыть</s:String>
+    <s:String x:Key="Lang_Status_Away">Нет на месте</s:String>
+    <s:String x:Key="Lang_Notify_MemberFallback">Участник #{0}</s:String>
+    <s:String x:Key="Lang_Tray_StatusHidden">Скрыто</s:String>
+    <s:String x:Key="Lang_Tray_StatusLocked">Закреплено</s:String>
+    <s:String x:Key="Lang_Tray_StatusUnlocked">Разблокировано</s:String>
+    <s:String x:Key="Lang_Overlay_MoreMembers">+{0} ещё</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly">Горизонтальный ряд аватаров</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly_Description">Располагает аватары в строку в режиме «Только аватар» для верхнего или нижнего HUD.</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers">Говорящие сверху списка</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers_Description">Поднимает говорящих и недавно говоривших участников в начало списка.</s:String>
+    <s:String x:Key="Lang_MaxUsers">Максимум участников</s:String>
+    <s:String x:Key="Lang_MaxUsers_Description">Ограничивает число одновременно отображаемых участников (0 — без ограничений). Говорящие остаются видимыми.</s:String>
+    <s:String x:Key="Lang_MaxUsers_Unlimited">Без ограничений</s:String>
+    <s:String x:Key="Lang_Hotkeys_Title">Глобальные горячие клавиши</s:String>
+    <s:String x:Key="Lang_Hotkeys_Enable">Включить глобальные горячие клавиши в играх</s:String>
+    <s:String x:Key="Lang_Hotkeys_Description">Ctrl+Alt+L переключает закрепление/пропуск кликов, Ctrl+Alt+H показывает или скрывает оверлей.</s:String>
+    <s:String x:Key="Lang_Hotkeys_Active">Активно: Ctrl+Alt+L закрепление · Ctrl+Alt+H показать/скрыть</s:String>
+    <s:String x:Key="Lang_Hotkeys_Conflict">Не удалось зарегистрировать клавиши — возможно, они заняты другим приложением.</s:String>
+    <s:String x:Key="Lang_LogViewer_Search">Поиск по журналу…</s:String>
+    <s:String x:Key="Lang_LogViewer_Copied">Скопировано</s:String>
 </ResourceDictionary>

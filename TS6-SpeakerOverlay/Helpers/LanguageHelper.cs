@@ -45,10 +45,10 @@ namespace TS6_SpeakerOverlay.Helpers
         // 辅助方法：给非XAML代码（如托盘）获取字符串
         public static string GetString(string key)
         {
-            // [修复] 显式指定 System.Windows.Application
-            if (System.Windows.Application.Current.Resources.Contains(key))
+            var app = System.Windows.Application.Current;
+            if (app != null && app.Resources.Contains(key))
             {
-                return System.Windows.Application.Current.Resources[key] as string ?? key;
+                return app.Resources[key] as string ?? key;
             }
             return key;
         }

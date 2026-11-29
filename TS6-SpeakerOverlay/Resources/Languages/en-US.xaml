@@ -6,9 +6,6 @@
     <s:String x:Key="Lang_ServerSource">Overlay server</s:String>
     <s:String x:Key="Lang_ServerSource_Empty">No server connected</s:String>
     <s:String x:Key="Lang_ServerSource_Description">Choose which server the overlay displays. Your choice is saved automatically.</s:String>
-    <s:String x:Key="Lang_Language">Interface language</s:String>
-    <s:String x:Key="Lang_Language_Description">Choose the language used by menus and settings.</s:String>
-    <s:String x:Key="Lang_InterfaceLanguage">Display language</s:String>
     <s:String x:Key="Lang_Appearance">Appearance</s:String>
     <s:String x:Key="Lang_Appearance_Description">Tune the overlay’s information density and visual strength.</s:String>
     <s:String x:Key="Lang_FontSize">Font Size</s:String>
@@ -16,8 +13,6 @@
     <s:String x:Key="Lang_Spacing">Spacing</s:String>
     <s:String x:Key="Lang_Opacity">Opacity</s:String>
     <s:String x:Key="Lang_Scale">UI Scale</s:String>
-    <s:String x:Key="Lang_Behavior">Behavior</s:String>
-    <s:String x:Key="Lang_Behavior_Description">Control how member changes and speaking activity appear.</s:String>
     <s:String x:Key="Lang_EnableNotify">Enable Notifications</s:String>
     <s:String x:Key="Lang_ServerNotifications">Server joins and leaves</s:String>
     <s:String x:Key="Lang_ChannelNotifications">Current channel joins and leaves</s:String>
@@ -37,7 +32,6 @@
     <s:String x:Key="Lang_Save">Done</s:String>
     <s:String x:Key="Lang_Unlocked">UNLOCKED: Drag to move</s:String>
     <s:String x:Key="Lang_PositionOverlay">Drag here to position · Ctrl+L to lock</s:String>
-    <s:String x:Key="Lang_Locked">LOCKED: Click-Through active</s:String>
     <s:String x:Key="Lang_AvatarMode">Avatar Display Mode</s:String>
     <s:String x:Key="Lang_AvatarMode_Description">Choose how members are identified in the overlay.</s:String>
     <s:String x:Key="Lang_TalkingColor">Talking light color</s:String>
@@ -145,4 +139,25 @@
     <s:String x:Key="Lang_Port_Ambiguous">Multiple TS listeners were found. Switch to manual mode to specify the port</s:String>
     <s:String x:Key="Lang_Port_Authorization">Confirm or review Remote Apps authorization in TS</s:String>
     <s:String x:Key="Lang_Port_InspectionFailed">Unable to inspect TS listeners. Use manual mode to specify the port</s:String>
+    <s:String x:Key="Lang_Close">Close</s:String>
+    <s:String x:Key="Lang_Status_Away">Away</s:String>
+    <s:String x:Key="Lang_Notify_MemberFallback">Member #{0}</s:String>
+    <s:String x:Key="Lang_Tray_StatusHidden">Hidden</s:String>
+    <s:String x:Key="Lang_Tray_StatusLocked">Locked</s:String>
+    <s:String x:Key="Lang_Tray_StatusUnlocked">Unlocked</s:String>
+    <s:String x:Key="Lang_Overlay_MoreMembers">+{0} more</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly">Horizontal avatar-only row</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly_Description">Arrange avatars horizontally in Avatar Only mode for top or bottom HUD layouts.</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers">Prioritize active speakers</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers_Description">Keep currently and recently speaking members at the top of busy channels.</s:String>
+    <s:String x:Key="Lang_MaxUsers">Maximum visible members</s:String>
+    <s:String x:Key="Lang_MaxUsers_Description">Limit how many members appear at once (0 = unlimited). Active speakers stay visible.</s:String>
+    <s:String x:Key="Lang_MaxUsers_Unlimited">Unlimited</s:String>
+    <s:String x:Key="Lang_Hotkeys_Title">Global hotkeys</s:String>
+    <s:String x:Key="Lang_Hotkeys_Enable">Enable global in-game hotkeys</s:String>
+    <s:String x:Key="Lang_Hotkeys_Description">Use Ctrl+Alt+L to toggle lock/click-through and Ctrl+Alt+H to show or hide the overlay.</s:String>
+    <s:String x:Key="Lang_Hotkeys_Active">Active: Ctrl+Alt+L lock toggle · Ctrl+Alt+H show/hide</s:String>
+    <s:String x:Key="Lang_Hotkeys_Conflict">Unable to register hotkeys; another application may already use them.</s:String>
+    <s:String x:Key="Lang_LogViewer_Search">Filter log entries…</s:String>
+    <s:String x:Key="Lang_LogViewer_Copied">Copied</s:String>
 </ResourceDictionary>

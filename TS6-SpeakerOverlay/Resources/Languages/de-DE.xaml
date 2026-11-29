@@ -6,9 +6,6 @@
     <s:String x:Key="Lang_ServerSource">Angezeigter Server</s:String>
     <s:String x:Key="Lang_ServerSource_Empty">Kein Server verbunden</s:String>
     <s:String x:Key="Lang_ServerSource_Description">Wähle den Server für das Overlay. Deine Auswahl wird automatisch gespeichert.</s:String>
-    <s:String x:Key="Lang_Language">Sprache der Oberfläche</s:String>
-    <s:String x:Key="Lang_Language_Description">Wähle die Sprache für Menüs und Einstellungen.</s:String>
-    <s:String x:Key="Lang_InterfaceLanguage">Anzeigesprache</s:String>
     <s:String x:Key="Lang_Appearance">Darstellung</s:String>
     <s:String x:Key="Lang_Appearance_Description">Informationsdichte und Hervorhebung des Overlays anpassen.</s:String>
     <s:String x:Key="Lang_FontSize">Schriftgröße</s:String>
@@ -16,8 +13,6 @@
     <s:String x:Key="Lang_Spacing">Abstand</s:String>
     <s:String x:Key="Lang_Opacity">Deckkraft</s:String>
     <s:String x:Key="Lang_Scale">Skalierung</s:String>
-    <s:String x:Key="Lang_Behavior">Verhalten</s:String>
-    <s:String x:Key="Lang_Behavior_Description">Anzeige von Mitgliederwechseln und Sprachaktivität einstellen.</s:String>
     <s:String x:Key="Lang_EnableNotify">Benachrichtigungen aktivieren</s:String>
     <s:String x:Key="Lang_ServerNotifications">Serverbeitritte und -austritte</s:String>
     <s:String x:Key="Lang_ChannelNotifications">Beitritte und Austritte im Kanal</s:String>
@@ -37,7 +32,6 @@
     <s:String x:Key="Lang_Save">Fertig</s:String>
     <s:String x:Key="Lang_Unlocked">ENTSPERRT: Zum Verschieben ziehen</s:String>
     <s:String x:Key="Lang_PositionOverlay">Hier zum Verschieben ziehen · Ctrl+L zum Sperren</s:String>
-    <s:String x:Key="Lang_Locked">GESPERRT: Klicks werden durchgereicht</s:String>
     <s:String x:Key="Lang_AvatarMode">Mitgliederanzeige</s:String>
     <s:String x:Key="Lang_AvatarMode_Description">Wähle, wie Mitglieder im Overlay dargestellt werden.</s:String>
     <s:String x:Key="Lang_TalkingColor">Farbe der Sprechanzeige</s:String>
@@ -141,4 +135,25 @@
     <s:String x:Key="Lang_Port_Ambiguous">Mehrere TS-Listener gefunden. Port im manuellen Modus festlegen</s:String>
     <s:String x:Key="Lang_Port_Authorization">Remote-Apps-Berechtigung in TS bestätigen oder prüfen</s:String>
     <s:String x:Key="Lang_Port_InspectionFailed">TS-Listener nicht lesbar. Port im manuellen Modus festlegen</s:String>
+    <s:String x:Key="Lang_Close">Schließen</s:String>
+    <s:String x:Key="Lang_Status_Away">Abwesend</s:String>
+    <s:String x:Key="Lang_Notify_MemberFallback">Mitglied #{0}</s:String>
+    <s:String x:Key="Lang_Tray_StatusHidden">Ausgeblendet</s:String>
+    <s:String x:Key="Lang_Tray_StatusLocked">Gesperrt</s:String>
+    <s:String x:Key="Lang_Tray_StatusUnlocked">Entsperrt</s:String>
+    <s:String x:Key="Lang_Overlay_MoreMembers">+{0} weitere</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly">Nur Avatar waagerecht anordnen</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly_Description">Ordnet Avatare im Modus „Nur Avatar“ nebeneinander an – ideal für obere oder untere HUDs.</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers">Aktive Sprecher oben anzeigen</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers_Description">Sortiert aktuell und zuletzt sprechende Mitglieder in vollen Kanälen nach oben.</s:String>
+    <s:String x:Key="Lang_MaxUsers">Maximale Mitgliederzahl</s:String>
+    <s:String x:Key="Lang_MaxUsers_Description">Begrenzt gleichzeitig sichtbare Mitglieder (0 = unbegrenzt). Aktive Sprecher bleiben sichtbar.</s:String>
+    <s:String x:Key="Lang_MaxUsers_Unlimited">Unbegrenzt</s:String>
+    <s:String x:Key="Lang_Hotkeys_Title">Globale Tastenkürzel</s:String>
+    <s:String x:Key="Lang_Hotkeys_Enable">Globale In-Game-Tastenkürzel aktivieren</s:String>
+    <s:String x:Key="Lang_Hotkeys_Description">Strg+Alt+L schaltet Sperre/Klickdurchreichung um, Strg+Alt+H zeigt oder verbirgt das Overlay.</s:String>
+    <s:String x:Key="Lang_Hotkeys_Active">Aktiv: Strg+Alt+L Sperre · Strg+Alt+H Ein-/Ausblenden</s:String>
+    <s:String x:Key="Lang_Hotkeys_Conflict">Tastenkürzel konnten nicht registriert werden; evtl. bereits belegt.</s:String>
+    <s:String x:Key="Lang_LogViewer_Search">Protokolleinträge filtern…</s:String>
+    <s:String x:Key="Lang_LogViewer_Copied">Kopiert</s:String>
 </ResourceDictionary>

@@ -243,14 +243,25 @@ internal sealed class Ts6ConnectionManager : ITs6Connection
             guarded.SetSessionGuard(action => Publish(session, action, true));
         if (connection is Ts6Service service)
             service.OnServerJoined += () => _ = DetectNowAsync(restartSession: true, expectedSession: session);
-        connection.OnConnectionStateChanged += connected => Publish(session, () =>
+        connection.OnConnectionStateChanged += connected =>
         {
-            if (!connected) { Retire(session, Ts6PortState.NoRemoteAppListener, false); return; }
+            if (!connected)
+            {
+                Publish(session, () => Retire(session, Ts6PortState.NoRemoteAppListener, false));
+                return;
+            }
+            if (!IsCurrent(session)) return;
             if (session.Endpoint.ProcessId > 0 && !_discovery.IsOwnedByTeamSpeak(session.Endpoint))
-            { Retire(session, Ts6PortState.NoRemoteAppListener, false); return; }
-            lock (_sync) { if (!IsCurrentLocked(session)) return; session.TransportConnected = true; }
-            SetState(Ts6PortState.AuthorizationRequired, session.Revision);
-        });
+            {
+                Publish(session, () => Retire(session, Ts6PortState.NoRemoteAppListener, false));
+                return;
+            }
+            Publish(session, () =>
+            {
+                lock (_sync) { if (!IsCurrentLocked(session)) return; session.TransportConnected = true; }
+                SetState(Ts6PortState.AuthorizationRequired, session.Revision);
+            });
+        };
         connection.OnAuthenticationRejected += code => Publish(session, () =>
         {
             Retire(session, Ts6PortState.AuthorizationRequired, true);

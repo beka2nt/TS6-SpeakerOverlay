@@ -6,9 +6,6 @@
     <s:String x:Key="Lang_ServerSource">悬浮窗服务器</s:String>
     <s:String x:Key="Lang_ServerSource_Empty">尚未连接服务器</s:String>
     <s:String x:Key="Lang_ServerSource_Description">选择悬浮窗要展示的服务器。选择会自动保存。</s:String>
-    <s:String x:Key="Lang_Language">界面语言</s:String>
-    <s:String x:Key="Lang_Language_Description">选择菜单和设置窗口使用的语言。</s:String>
-    <s:String x:Key="Lang_InterfaceLanguage">显示语言</s:String>
     <s:String x:Key="Lang_Appearance">外观设置</s:String>
     <s:String x:Key="Lang_Appearance_Description">调整悬浮层的信息密度和视觉强度。</s:String>
     <s:String x:Key="Lang_FontSize">字体大小</s:String>
@@ -16,8 +13,6 @@
     <s:String x:Key="Lang_Spacing">列表间距</s:String>
     <s:String x:Key="Lang_Opacity">背景深度</s:String>
     <s:String x:Key="Lang_Scale">界面缩放</s:String>
-    <s:String x:Key="Lang_Behavior">行为设置</s:String>
-    <s:String x:Key="Lang_Behavior_Description">控制成员变化和发言状态的显示方式。</s:String>
     <s:String x:Key="Lang_EnableNotify">启用进出通知</s:String>
     <s:String x:Key="Lang_ServerNotifications">服务器上线 / 离线</s:String>
     <s:String x:Key="Lang_ChannelNotifications">当前频道进出</s:String>
@@ -37,7 +32,6 @@
     <s:String x:Key="Lang_Save">完成</s:String>
     <s:String x:Key="Lang_Unlocked">当前解锁：拖拽移动 | Ctrl+L 锁定</s:String>
     <s:String x:Key="Lang_PositionOverlay">拖动这里定位 · Ctrl+L 锁定</s:String>
-    <s:String x:Key="Lang_Locked">当前锁定：鼠标穿透中 | Ctrl+L 解锁</s:String>
     <s:String x:Key="Lang_AvatarMode">头像显示模式</s:String>
     <s:String x:Key="Lang_AvatarMode_Description">选择成员在悬浮层中的识别方式。</s:String>
     <s:String x:Key="Lang_TalkingColor">说话亮灯颜色</s:String>
@@ -143,4 +137,25 @@
     <s:String x:Key="Lang_Port_Ambiguous">发现多个 TS 监听端口，暂不能唯一确定。请切换手动模式指定</s:String>
     <s:String x:Key="Lang_Port_Authorization">请在 TS 中确认或检查远程应用授权</s:String>
     <s:String x:Key="Lang_Port_InspectionFailed">无法读取 TS 监听信息。可切换手动模式指定端口</s:String>
+    <s:String x:Key="Lang_Close">关闭</s:String>
+    <s:String x:Key="Lang_Status_Away">离开</s:String>
+    <s:String x:Key="Lang_Notify_MemberFallback">成员 #{0}</s:String>
+    <s:String x:Key="Lang_Tray_StatusHidden">已隐藏</s:String>
+    <s:String x:Key="Lang_Tray_StatusLocked">已锁定</s:String>
+    <s:String x:Key="Lang_Tray_StatusUnlocked">已解锁</s:String>
+    <s:String x:Key="Lang_Overlay_MoreMembers">+{0} 位成员</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly">仅头像横排布局</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly_Description">在“仅头像”模式下水平排列头像，适合屏幕顶部或底部居中 HUD。</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers">说话者置顶排序</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers_Description">将正在说话与最近发言的成员排在列表前部，便于在大频道快速识别。</s:String>
+    <s:String x:Key="Lang_MaxUsers">最大显示人数</s:String>
+    <s:String x:Key="Lang_MaxUsers_Description">限制悬浮窗同时显示的成员数量（0 表示不限）；正在说话的成员优先保留。</s:String>
+    <s:String x:Key="Lang_MaxUsers_Unlimited">不限</s:String>
+    <s:String x:Key="Lang_Hotkeys_Title">全局快捷键</s:String>
+    <s:String x:Key="Lang_Hotkeys_Enable">启用游戏内全局快捷键</s:String>
+    <s:String x:Key="Lang_Hotkeys_Description">Ctrl+Alt+L 切换锁定/鼠标穿透，Ctrl+Alt+H 显示或隐藏悬浮窗（无需切出游戏）。</s:String>
+    <s:String x:Key="Lang_Hotkeys_Active">已生效：Ctrl+Alt+L 锁定切换 · Ctrl+Alt+H 显隐悬浮窗</s:String>
+    <s:String x:Key="Lang_Hotkeys_Conflict">快捷键注册冲突，可能已被其他应用占用。</s:String>
+    <s:String x:Key="Lang_LogViewer_Search">搜索日志内容…</s:String>
+    <s:String x:Key="Lang_LogViewer_Copied">已复制</s:String>
 </ResourceDictionary>

@@ -18,6 +18,9 @@
 
     <Window.Resources>
         <helpers:SpacingConverter x:Key="SpacingConverter"/>
+        <helpers:AvatarInitialsFontSizeConverter x:Key="AvatarInitialsFontSizeConverter"/>
+        <helpers:AvatarImageConverter x:Key="AvatarImageConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
         <SolidColorBrush x:Key="VoiceBrush" Color="#19B889"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#90A5AA"/>
         <SolidColorBrush x:Key="AmberBrush" Color="#F3B562"/>
@@ -26,11 +29,6 @@
         <Geometry x:Key="IconHeadsetOff">M12,4C7.58,4 4,7.58 4,12V18H7V12C7,9.24 9.24,7 12,7C14.76,7 17,9.24 17,12V13.17L19.76,15.93C19.91,15.65 20,15.33 20,15V12C20,7.58 16.42,4 12,4M2.28,3L1,4.27L4.75,8.02C3.06,8.88 1.96,10.59 2,12.5V19H8V13H6.81L10,16.19V19H12.81L16,22.19L17.27,20.92L2.28,3M19,16.19V19H22V16.19C22,15.33 21.65,14.56 21.09,14L19,11.91L18.09,12.82C18.65,13.38 19,14.24 19,16.19Z</Geometry>
         <Geometry x:Key="IconAway">M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C6.94,10.39 9.79,15.72 15.05,17.77C16.32,18.26 17.67,18.39 18.97,15.95Z</Geometry>
     </Window.Resources>
-
-    <Window.InputBindings>
-        <KeyBinding Key="L" Modifiers="Control" Command="{Binding ToggleLockStateCommand}"
-                    CommandParameter="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=Window}}"/>
-    </Window.InputBindings>
 
     <Grid>
         <Grid.LayoutTransform>
@@ -57,13 +55,17 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="0,0,0,6" Background="#F2172B32" BorderBrush="#46636A"
+                    <Border x:Name="ToastBorder" Margin="0,0,0,6" Background="#F2172B32" BorderBrush="#46636A"
                             BorderThickness="1" CornerRadius="10" SnapsToDevicePixels="True">
+                        <Border.RenderTransform>
+                            <TranslateTransform Y="0"/>
+                        </Border.RenderTransform>
                         <Border.Triggers>
                             <EventTrigger RoutedEvent="Loaded">
                                 <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.16"/>
+                                    <Storyboard Timeline.DesiredFrameRate="24">
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="6" To="0" Duration="0:0:0.18"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </EventTrigger>
@@ -82,6 +84,18 @@
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </Grid>
                     </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsClosing}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard Timeline.DesiredFrameRate="24">
+                                        <DoubleAnimation Storyboard.TargetName="ToastBorder" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.20"/>
+                                        <DoubleAnimation Storyboard.TargetName="ToastBorder" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-6" Duration="0:0:0.20"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -89,6 +103,22 @@
         <Grid>
             <ItemsControl x:Name="UserList" ItemsSource="{Binding Users}" Margin="8,0"
                           VerticalAlignment="{Binding Config.UserListAlignment}">
+                <ItemsControl.Style>
+                    <Style TargetType="ItemsControl">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsHorizontalAvatarLayout}" Value="True">
+                                <Setter Property="ItemsPanel">
+                                    <Setter.Value>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal"
+                                                       HorizontalAlignment="{Binding DataContext.Config.UserListHorizontalAlignment, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </ItemsPanelTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ItemsControl.Style>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Grid x:Name="UserRow"
@@ -112,9 +142,15 @@
                                     <Rectangle x:Name="MeterA" Width="2" Height="7" RadiusX="1" RadiusY="1" Fill="#90A5AA" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                                     <Rectangle x:Name="MeterB" Width="2" Height="15" RadiusX="1" RadiusY="1" Fill="#90A5AA" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,0,0"/>
                                     <Rectangle x:Name="MeterC" Width="2" Height="11" RadiusX="1" RadiusY="1" Fill="#90A5AA" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                    <Rectangle x:Name="MeterOnA" Width="2" Height="7" RadiusX="1" RadiusY="1" Fill="{Binding DataContext.Config.TalkingBrush, RelativeSource={RelativeSource AncestorType=Window}}" Opacity="0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                    <Rectangle x:Name="MeterOnB" Width="2" Height="15" RadiusX="1" RadiusY="1" Fill="{Binding DataContext.Config.TalkingBrush, RelativeSource={RelativeSource AncestorType=Window}}" Opacity="0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,0,0"/>
-                                    <Rectangle x:Name="MeterOnC" Width="2" Height="11" RadiusX="1" RadiusY="1" Fill="{Binding DataContext.Config.TalkingBrush, RelativeSource={RelativeSource AncestorType=Window}}" Opacity="0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    <Rectangle x:Name="MeterOnA" Width="2" Height="7" RadiusX="1" RadiusY="1" Fill="{Binding DataContext.Config.TalkingBrush, RelativeSource={RelativeSource AncestorType=Window}}" Opacity="0" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                        <Rectangle.RenderTransform><ScaleTransform ScaleY="1"/></Rectangle.RenderTransform>
+                                    </Rectangle>
+                                    <Rectangle x:Name="MeterOnB" Width="2" Height="15" RadiusX="1" RadiusY="1" Fill="{Binding DataContext.Config.TalkingBrush, RelativeSource={RelativeSource AncestorType=Window}}" Opacity="0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5">
+                                        <Rectangle.RenderTransform><ScaleTransform ScaleY="1"/></Rectangle.RenderTransform>
+                                    </Rectangle>
+                                    <Rectangle x:Name="MeterOnC" Width="2" Height="11" RadiusX="1" RadiusY="1" Fill="{Binding DataContext.Config.TalkingBrush, RelativeSource={RelativeSource AncestorType=Window}}" Opacity="0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" RenderTransformOrigin="0.5,0.5">
+                                        <Rectangle.RenderTransform><ScaleTransform ScaleY="1"/></Rectangle.RenderTransform>
+                                    </Rectangle>
                                 </Grid>
 
                                 <Border x:Name="AvatarContainer" Grid.Column="1"
@@ -133,11 +169,12 @@
                                     </Border.Style>
                                     <Grid>
                                         <Border x:Name="AvatarBackground" Background="{Binding NameColor}" CornerRadius="20"/>
-                                        <TextBlock x:Name="Initials" Text="{Binding Initials}" Foreground="White" FontSize="10"
+                                        <TextBlock x:Name="Initials" Text="{Binding Initials}" Foreground="White"
+                                                   FontSize="{Binding DataContext.Config.AvatarSize, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource AvatarInitialsFontSizeConverter}}"
                                                    FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Border x:Name="AvatarImage" CornerRadius="20">
+                                        <Border x:Name="AvatarImage" CornerRadius="20" RenderOptions.BitmapScalingMode="HighQuality">
                                             <Border.Background>
-                                                <ImageBrush ImageSource="{Binding ServerAvatarPath}" Stretch="UniformToFill"/>
+                                                <ImageBrush ImageSource="{Binding ServerAvatarPath, Converter={StaticResource AvatarImageConverter}}" Stretch="UniformToFill"/>
                                             </Border.Background>
                                         </Border>
                                         <Border x:Name="AvatarGlow" Margin="-3" CornerRadius="24" BorderThickness="2.5"
@@ -208,7 +245,7 @@
                                         </Border.Style>
                                         <Path Data="{StaticResource IconHeadsetOff}" Fill="#FFD18A" Width="15" Height="15" Stretch="Uniform"/>
                                     </Border>
-                                    <Grid Margin="3,0,2,0" ToolTip="Away">
+                                    <Grid Margin="3,0,2,0" ToolTip="{DynamicResource Lang_Status_Away}">
                                         <Grid.Style>
                                             <Style TargetType="Grid">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -226,12 +263,15 @@
                             <DataTrigger Binding="{Binding IsTalking}" Value="True">
                                 <DataTrigger.EnterActions>
                                     <BeginStoryboard>
-                                        <Storyboard>
+                                        <Storyboard Timeline.DesiredFrameRate="24">
                                             <DoubleAnimation Storyboard.TargetName="TalkingSurface" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22"/>
                                             <DoubleAnimation Storyboard.TargetName="VoiceMeter" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.20"/>
                                             <DoubleAnimation Storyboard.TargetName="MeterOnA" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.20"/>
                                             <DoubleAnimation Storyboard.TargetName="MeterOnB" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.24"/>
                                             <DoubleAnimation Storyboard.TargetName="MeterOnC" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.28"/>
+                                            <DoubleAnimation Storyboard.TargetName="MeterOnA" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.72" To="1.24" Duration="0:0:0.42" AutoReverse="True" RepeatBehavior="Forever"/>
+                                            <DoubleAnimation Storyboard.TargetName="MeterOnB" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1.12" To="0.66" Duration="0:0:0.36" AutoReverse="True" RepeatBehavior="Forever"/>
+                                            <DoubleAnimation Storyboard.TargetName="MeterOnC" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.78" To="1.22" Duration="0:0:0.48" AutoReverse="True" RepeatBehavior="Forever"/>
                                             <DoubleAnimation Storyboard.TargetName="SpeakingRing" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22"/>
                                             <DoubleAnimation Storyboard.TargetName="AvatarGlow" Storyboard.TargetProperty="Opacity" To="0.82" Duration="0:0:0.24"/>
                                             <DoubleAnimation Storyboard.TargetName="AvatarGlow" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.24"/>
@@ -241,12 +281,15 @@
                                 </DataTrigger.EnterActions>
                                 <DataTrigger.ExitActions>
                                     <BeginStoryboard>
-                                        <Storyboard>
+                                        <Storyboard Timeline.DesiredFrameRate="24">
                                             <DoubleAnimation Storyboard.TargetName="TalkingSurface" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="VoiceMeter" Storyboard.TargetProperty="Opacity" To="0.28" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="MeterOnA" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="MeterOnB" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="MeterOnC" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
+                                            <DoubleAnimation Storyboard.TargetName="MeterOnA" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.18"/>
+                                            <DoubleAnimation Storyboard.TargetName="MeterOnB" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.18"/>
+                                            <DoubleAnimation Storyboard.TargetName="MeterOnC" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="SpeakingRing" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="AvatarGlow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
                                             <DoubleAnimation Storyboard.TargetName="AvatarGlow" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.86" Duration="0:0:0.18"/>
@@ -281,6 +324,9 @@
                                 <Setter TargetName="AvatarContainer" Property="Margin" Value="0"/>
                                 <Setter TargetName="SpeakingRing" Property="BorderThickness" Value="3"/>
                                 <Setter TargetName="AvatarGlow" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding DataContext.IsHorizontalAvatarLayout, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                <Setter TargetName="UserRow" Property="Margin" Value="3"/>
                             </DataTrigger>
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
@@ -329,6 +375,24 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <Border x:Name="OverflowBadge"
+                    Visibility="{Binding HasOverflowUsers, Converter={StaticResource BooleanToVisibilityConverter}}"
+                    HorizontalAlignment="{Binding Config.UserListHorizontalAlignment}"
+                    Background="#E614272E" BorderBrush="#46636A" BorderThickness="1"
+                    CornerRadius="10" Padding="10,4" Margin="10,6" IsHitTestVisible="False">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="VerticalAlignment" Value="Bottom"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Config.UserListAlignment}" Value="Bottom">
+                                <Setter Property="VerticalAlignment" Value="Top"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding OverflowUsersText}" Foreground="#CBE1E2" FontSize="11" FontWeight="SemiBold"/>
+            </Border>
 
             <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,14"
                     Background="#F214272E" BorderBrush="#46636A" BorderThickness="1"

@@ -22,6 +22,11 @@ internal static class Program
         LanguageHelper.SetLanguage("en-US");
         try
         {
+            if (args.Length == 1 && args[0] == "--check-stability")
+            {
+                Console.WriteLine($"PASS: {StabilityChecks.Run()} stability checks.");
+                return 0;
+            }
             if (args.Length == 1 && args[0] == "--check-key-guard")
             {
                 Console.WriteLine($"PASS: {SessionKeyChecks.Run()} session key checks.");
@@ -98,6 +103,7 @@ internal static class Program
             _checks += AutoPortSettingsChecks.Run();
             _checks += ProcessIdentityChecks.Run();
             _checks += SessionKeyChecks.Run();
+            _checks += StabilityChecks.Run();
             Console.WriteLine($"PASS: {_checks} regression checks. No TeamSpeak connection was opened.");
             return 0;
         }

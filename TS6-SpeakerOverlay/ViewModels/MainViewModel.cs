@@ -38,13 +38,38 @@ namespace TS6_SpeakerOverlay.ViewModels
             // A ComboBox selection writes this property while its selection
             // transaction is active. Replacing ItemsSource inside that same
             // transaction can write null back and recursively reset the font.
-            System.Windows.Application.Current.Dispatcher.BeginInvoke(
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return;
+            dispatcher.BeginInvoke(
                 System.Windows.Threading.DispatcherPriority.DataBind, new Action(() =>
                 {
                     if (_isDisposed) return;
                     OnPropertyChanged(nameof(NameFonts));
                     OnPropertyChanged(nameof(HasNoNameFontMatches));
                 }));
+        }
+
+        private void DispatchOnUi(Action action)
+        {
+            if (_isDisposed) return;
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished) return;
+            try
+            {
+                if (dispatcher.CheckAccess())
+                {
+                    if (!_isDisposed) action();
+                }
+                else
+                {
+                    dispatcher.Invoke(() =>
+                    {
+                        if (!_isDisposed) action();
+                    });
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (ObjectDisposedException) { }
         }
         public event Action<OverlayPosition>? PositionPresetRequested;
 
@@ -135,6 +160,25 @@ namespace TS6_SpeakerOverlay.ViewModels
         };
 
         [ObservableProperty] private bool _isOverlayLocked = false;
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasOverflowUsers))]
+        [NotifyPropertyChangedFor(nameof(OverflowUsersText))]
+        private int _overflowUserCount;
+        public bool HasOverflowUsers => OverflowUserCount > 0;
+        public string OverflowUsersText => OverflowUserCount > 0
+            ? string.Format(LanguageHelper.GetString("Lang_Overlay_MoreMembers"), OverflowUserCount)
+            : string.Empty;
+        public bool IsHorizontalAvatarLayout =>
+            Config.AvatarDisplayMode == AvatarMode.AvatarOnly && Config.HorizontalAvatarOnly;
+        public string MaxVisibleUsersLabel => Config.MaxVisibleUsers <= 0
+            ? LanguageHelper.GetString("Lang_MaxUsers_Unlimited")
+            : Config.MaxVisibleUsers.ToString();
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(GlobalHotkeysStatusText))]
+        private bool _globalHotkeysUnavailable;
+        public string GlobalHotkeysStatusText => !Config.EnableGlobalHotkeys
+            ? string.Empty
+            : LanguageHelper.GetString(GlobalHotkeysUnavailable ? "Lang_Hotkeys_Conflict" : "Lang_Hotkeys_Active");
         
         // 连接状态文本
         [ObservableProperty] private string _connectionStatus = "Connecting...";
@@ -151,6 +195,7 @@ namespace TS6_SpeakerOverlay.ViewModels
         {
             Config = config;
             Config.PropertyChanged += NameFontConfigChanged;
+            Config.PropertyChanged += DisplayConfigChanged;
             LanguageHelper.SetLanguage(Config.Language); 
             if (Config.Language != LanguageHelper.CurrentLanguage) Config.Language = LanguageHelper.CurrentLanguage;
             IsOverlayLocked = Config.IsLocked;
@@ -159,61 +204,66 @@ namespace TS6_SpeakerOverlay.ViewModels
 
             _tsService = service ?? new Ts6ConnectionManager(new WindowsTs6PortDiscovery(),
                 endpoint => new Ts6Service(endpoint, true, false), Config.AutoDetectRemoteAppPort, Config.RemoteAppPort,
-                dispatch: action => System.Windows.Application.Current.Dispatcher.Invoke(action));
+                dispatch: DispatchOnUi);
             _connectionManager = _tsService as Ts6ConnectionManager;
             if (_connectionManager != null)
             {
                 _portState = _connectionManager.State;
-                _connectionManager.OnPortStateChanged += state => System.Windows.Application.Current.Dispatcher.Invoke(() => ApplyPortState(state));
-                _connectionManager.OnEndpointVerified += endpoint => System.Windows.Application.Current.Dispatcher.Invoke(() => RememberEndpoint(endpoint));
+                _connectionManager.OnPortStateChanged += state => DispatchOnUi(() => ApplyPortState(state));
+                _connectionManager.OnEndpointVerified += endpoint => DispatchOnUi(() => RememberEndpoint(endpoint));
                 Config.PropertyChanged += ConnectionConfigChanged;
             }
             
             _tsService.OnConnectionStateChanged += async (isConnected) =>
             {
-                if (isConnected)
+                try
                 {
-                    System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    if (isConnected)
                     {
-                        IsConnected = true;
-                        ConnectionStatus = "";
+                        DispatchOnUi(() =>
+                        {
+                            IsConnected = true;
+                            ConnectionStatus = "";
+                        });
+                        return;
+                    }
+
+                    DispatchOnUi(() =>
+                    {
+                        CancelManualRefresh();
+                        IsConnected = false;
                     });
-                    return;
+                    await Task.Delay(500, _updateLifetime.Token);
+
+                    DispatchOnUi(() =>
+                    {
+                        if (_isDisposed || IsConnected) return;
+
+                        ConnectionStatus = _connectionManager == null
+                            ? LanguageHelper.GetString("Lang_Status_RemoteUnavailable") : PortDetectionStatusText;
+                        Users.Clear();
+                        Servers.Clear();
+                        _currentConnectionId = 0;
+                        _currentChannelId = "";
+                        _isUpdatingServerSelection = true;
+                        SelectedServer = null;
+                        _isUpdatingServerSelection = false;
+                    });
                 }
-
-                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                catch (OperationCanceledException) when (_isDisposed) { }
+                catch (ObjectDisposedException) when (_isDisposed) { }
+                catch (Exception ex)
                 {
-                    CancelManualRefresh();
-                    IsConnected = false;
-                });
-                await Task.Delay(500);
-
-                System.Windows.Application.Current.Dispatcher.Invoke(() =>
-                {
-                    if (_isDisposed || IsConnected) return;
-
-                    ConnectionStatus = _connectionManager == null
-                        ? LanguageHelper.GetString("Lang_Status_RemoteUnavailable") : PortDetectionStatusText;
-                    Users.Clear();
-                    Servers.Clear();
-                    _currentConnectionId = 0;
-                    _currentChannelId = "";
-                    _isUpdatingServerSelection = true;
-                    SelectedServer = null;
-                    _isUpdatingServerSelection = false;
-                });
+                    AppLogger.Error("Failed to handle TS6 connection state change.", ex);
+                }
             };
 
-            _tsService.OnServersUpdated += servers =>
-            {
-                System.Windows.Application.Current.Dispatcher.Invoke(() => UpdateServers(servers));
-            };
+            _tsService.OnServersUpdated += servers => DispatchOnUi(() => UpdateServers(servers));
 
             // Local movement/avatar updates are not evidence that a refresh replied.
             _tsService.OnSnapshotReceived += () =>
-                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                DispatchOnUi(() =>
                 {
-                    if (_isDisposed) return;
                     CancelManualRefresh();
                     ConnectionStatus = SelectedServer == null
                         ? LanguageHelper.GetString("Lang_Status_Waiting") : "";
@@ -221,7 +271,7 @@ namespace TS6_SpeakerOverlay.ViewModels
 
             _tsService.OnTalkStatusChanged += (connectionId, clientId, isTalking) =>
             {
-                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                DispatchOnUi(() =>
                 {
                     User? cachedUser = Servers.FirstOrDefault(server => server.ConnectionId == connectionId)?
                         .Users.FirstOrDefault(user => user.ClientId == clientId);
@@ -229,13 +279,17 @@ namespace TS6_SpeakerOverlay.ViewModels
 
                     if (connectionId != _currentConnectionId) return;
                     User? visibleUser = Users.FirstOrDefault(user => user.ClientId == clientId);
-                    if (visibleUser != null) visibleUser.IsTalking = isTalking;
+                    if (visibleUser != null && !ReferenceEquals(visibleUser, cachedUser))
+                        visibleUser.IsTalking = isTalking;
+
+                    if (Config.PrioritizeSpeakers || Config.MaxVisibleUsers > 0)
+                        RefreshVisibleUsersInPlace();
                 });
             };
 
             _tsService.OnUserPropertiesChanged += (connectionId, clientId, inputMuted, outputMuted, away) =>
             {
-                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                DispatchOnUi(() =>
                 {
                     User? cachedUser = Servers.FirstOrDefault(server => server.ConnectionId == connectionId)?
                         .Users.FirstOrDefault(user => user.ClientId == clientId);
@@ -249,7 +303,7 @@ namespace TS6_SpeakerOverlay.ViewModels
 
             _tsService.OnServerMembershipChanged += (connectionId, clientId, clientName, joined) =>
             {
-                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                DispatchOnUi(() =>
                 {
                     if (connectionId != _currentConnectionId || !Config.EnableServerNotifications) return;
                     Ts6Server? server = Servers.FirstOrDefault(item => item.ConnectionId == connectionId);
@@ -266,7 +320,7 @@ namespace TS6_SpeakerOverlay.ViewModels
 
             _tsService.OnClientMoved += (connectionId, clientId, newCh, oldCh, clientName) =>
             {
-                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                DispatchOnUi(() =>
                 {
                     if (connectionId != _currentConnectionId) return;
 
@@ -291,18 +345,14 @@ namespace TS6_SpeakerOverlay.ViewModels
 
                     if (newCh == _currentChannelId)
                     {
-                        if (cachedUser != null && Users.All(user => user.ClientId != clientId))
-                        {
-                            InsertVisibleUserSorted(cachedUser);
-                        }
+                        RefreshVisibleUsersInPlace();
                         if (Config.EnableChannelNotifications)
                             ShowNotification(string.Format(LanguageHelper.GetString("Lang_Notify_ChannelJoined"), name),
                                 "#4FCD8E", "↳");
                     }
                     else if (oldCh == _currentChannelId)
                     {
-                        User? user = Users.FirstOrDefault(item => item.ClientId == clientId);
-                        if (user != null) Users.Remove(user);
+                        RefreshVisibleUsersInPlace();
                         if (Config.EnableChannelNotifications)
                             ShowNotification(string.Format(LanguageHelper.GetString("Lang_Notify_ChannelLeft"), name),
                                 "#ED6A72", "↰");
@@ -321,7 +371,33 @@ namespace TS6_SpeakerOverlay.ViewModels
         {
             OnPropertyChanged(nameof(UpdateStatusText));
             OnPropertyChanged(nameof(PortDetectionStatusText));
+            OnPropertyChanged(nameof(OverflowUsersText));
+            OnPropertyChanged(nameof(MaxVisibleUsersLabel));
+            OnPropertyChanged(nameof(GlobalHotkeysStatusText));
             if (!IsConnected && _connectionManager != null) ConnectionStatus = PortDetectionStatusText;
+        }
+
+        private void DisplayConfigChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+        {
+            if (_isDisposed) return;
+            switch (args.PropertyName)
+            {
+                case nameof(AppConfig.PrioritizeSpeakers):
+                    RefreshVisibleUsersInPlace();
+                    break;
+                case nameof(AppConfig.MaxVisibleUsers):
+                    OnPropertyChanged(nameof(MaxVisibleUsersLabel));
+                    RefreshVisibleUsersInPlace();
+                    break;
+                case nameof(AppConfig.AvatarDisplayMode):
+                case nameof(AppConfig.HorizontalAvatarOnly):
+                    OnPropertyChanged(nameof(IsHorizontalAvatarLayout));
+                    break;
+                case nameof(AppConfig.EnableGlobalHotkeys):
+                    if (!Config.EnableGlobalHotkeys) GlobalHotkeysUnavailable = false;
+                    OnPropertyChanged(nameof(GlobalHotkeysStatusText));
+                    break;
+            }
         }
 
         [RelayCommand]
@@ -411,24 +487,97 @@ namespace TS6_SpeakerOverlay.ViewModels
 
         private void ShowSelectedServer()
         {
-            Users.Clear();
             _currentConnectionId = SelectedServer?.ConnectionId ?? 0;
             _currentChannelId = SelectedServer?.MyChannelId ?? "";
 
             if (SelectedServer == null)
             {
+                Users.Clear();
+                OverflowUserCount = 0;
                 if (_manualRefreshCancellation == null)
                     ConnectionStatus = LanguageHelper.GetString("Lang_Status_Waiting");
                 return;
             }
 
             if (_manualRefreshCancellation == null) ConnectionStatus = "";
-            foreach (User user in SelectedServer.Users
-                .Where(user => user.ChannelId == _currentChannelId)
-                .OrderBy(user => user.Name))
+            RefreshVisibleUsersInPlace(resetList: true);
+        }
+
+        private void RefreshVisibleUsersInPlace(bool resetList = false)
+        {
+            if (SelectedServer == null)
             {
-                Users.Add(user);
+                Users.Clear();
+                OverflowUserCount = 0;
+                return;
             }
+
+            var channelUsers = SelectedServer.Users
+                .Where(user => user.ChannelId == _currentChannelId)
+                .ToList();
+
+            List<User> ordered = OrderChannelUsers(channelUsers, Config.PrioritizeSpeakers, Config.MaxVisibleUsers, out int overflow);
+            OverflowUserCount = overflow;
+
+            if (resetList)
+            {
+                Users.Clear();
+                foreach (User user in ordered) Users.Add(user);
+                return;
+            }
+
+            // Preserve existing User instances/containers in-place so active WPF animations never restart.
+            for (int i = Users.Count - 1; i >= 0; i--)
+            {
+                if (!ordered.Contains(Users[i])) Users.RemoveAt(i);
+            }
+            for (int targetIndex = 0; targetIndex < ordered.Count; targetIndex++)
+            {
+                User targetUser = ordered[targetIndex];
+                int currentIndex = Users.IndexOf(targetUser);
+                if (currentIndex < 0) Users.Insert(targetIndex, targetUser);
+                else if (currentIndex != targetIndex) Users.Move(currentIndex, targetIndex);
+            }
+        }
+
+        internal static List<User> OrderChannelUsers(
+            IReadOnlyList<User> channelUsers,
+            bool prioritizeSpeakers,
+            int maxVisibleUsers,
+            out int overflowCount)
+        {
+            List<User> sorted;
+            if (prioritizeSpeakers)
+            {
+                sorted = channelUsers
+                    .OrderByDescending(user => user.IsTalking)
+                    .ThenByDescending(user => user.LastTalkTime)
+                    .ThenBy(user => user.Name, StringComparer.CurrentCultureIgnoreCase)
+                    .ToList();
+            }
+            else
+            {
+                sorted = channelUsers
+                    .OrderBy(user => user.Name, StringComparer.CurrentCultureIgnoreCase)
+                    .ToList();
+            }
+
+            if (maxVisibleUsers <= 0 || sorted.Count <= maxVisibleUsers)
+            {
+                overflowCount = 0;
+                return sorted;
+            }
+
+            overflowCount = sorted.Count - maxVisibleUsers;
+            if (prioritizeSpeakers)
+                return sorted.Take(maxVisibleUsers).ToList();
+
+            // Even in alphabetical mode, ensure currently speaking users remain visible inside the cap.
+            var talking = sorted.Where(user => user.IsTalking).Take(maxVisibleUsers).ToList();
+            int remainingSlots = maxVisibleUsers - talking.Count;
+            if (remainingSlots > 0)
+                talking.AddRange(sorted.Where(user => !user.IsTalking).Take(remainingSlots));
+            return talking.OrderBy(user => user.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 
         public void ApplyConfiguredServerSelection()
@@ -511,13 +660,31 @@ namespace TS6_SpeakerOverlay.ViewModels
             previous?.Cancel();
         }
 
+        private const int MaxActiveNotifications = 4;
+
+        internal void PushNotification(string msg, string color, string icon) => ShowNotification(msg, color, icon);
+
         private async void ShowNotification(string msg, string color, string icon)
         {
-            if (!Config.EnableNotifications) return;
+            if (_isDisposed || !Config.EnableNotifications) return;
+            while (Notifications.Count >= MaxActiveNotifications)
+                Notifications.RemoveAt(0);
             var note = new Notification { Message = msg, Color = color, Icon = icon };
             Notifications.Add(note);
-            await Task.Delay(3000);
-            if (Notifications.Contains(note)) Notifications.Remove(note);
+            try
+            {
+                await Task.Delay(2780, _updateLifetime.Token);
+                if (_isDisposed) return;
+                note.IsClosing = true;
+                await Task.Delay(220, _updateLifetime.Token);
+                if (!_isDisposed && Notifications.Contains(note)) Notifications.Remove(note);
+            }
+            catch (OperationCanceledException) when (_isDisposed) { }
+            catch (ObjectDisposedException) when (_isDisposed) { }
+            catch (Exception ex)
+            {
+                AppLogger.Error("Failed to expire overlay notification.", ex);
+            }
         }
 
         private static void ApplyUserProperties(User? user, bool? inputMuted, bool? outputMuted, bool? away)
@@ -528,21 +695,11 @@ namespace TS6_SpeakerOverlay.ViewModels
             if (away.HasValue) user.IsAway = away.Value;
         }
 
-        private void InsertVisibleUserSorted(User user)
-        {
-            int index = 0;
-            while (index < Users.Count &&
-                   string.Compare(Users[index].Name, user.Name, StringComparison.CurrentCultureIgnoreCase) <= 0)
-            {
-                index++;
-            }
-            Users.Insert(index, user);
-        }
-
         [RelayCommand]
-        private void ToggleLockState(Window window)
+        private void ToggleLockState(Window? window)
         {
             IsOverlayLocked = !IsOverlayLocked;
+            if (window == null) return;
             if (IsOverlayLocked) WindowHelper.EnableClickThrough(window);
             else WindowHelper.DisableClickThrough(window);
         }
@@ -560,6 +717,7 @@ namespace TS6_SpeakerOverlay.ViewModels
             _isDisposed = true;
             LanguageHelper.LanguageChanged -= OnLanguageChanged;
             Config.PropertyChanged -= NameFontConfigChanged;
+            Config.PropertyChanged -= DisplayConfigChanged;
             Config.PropertyChanged -= ConnectionConfigChanged;
             DetectRemoteAppCommand.NotifyCanExecuteChanged();
             _updateLifetime.Cancel();

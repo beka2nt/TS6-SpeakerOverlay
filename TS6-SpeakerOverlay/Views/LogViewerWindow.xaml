@@ -21,8 +21,11 @@
     <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="16" Background="{StaticResource SurfaceBrush}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="64"/><RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/><RowDefinition Height="48"/>
+                <RowDefinition Height="64"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="48"/>
             </Grid.RowDefinitions>
             <Grid Grid.Row="0" Margin="24,0" MouseDown="TitleBar_MouseDown">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
@@ -30,23 +33,40 @@
                     <TextBlock Text="{DynamicResource Lang_LogViewer_Title}" Style="{StaticResource SectionTitle}"/>
                     <TextBlock Text="{DynamicResource Lang_LogViewer_Subtitle}" Style="{StaticResource SectionDescription}" Margin="0,4,0,0"/>
                 </StackPanel>
-                <Button Grid.Column="1" Content="×" Style="{StaticResource CloseButton}" VerticalAlignment="Center" Click="Close_Click"/>
+                <Button Grid.Column="1" Content="×" Style="{StaticResource CloseButton}" ToolTip="{DynamicResource Lang_Close}" VerticalAlignment="Center" Click="Close_Click"/>
             </Grid>
-            <WrapPanel x:Name="LogActions" Grid.Row="1" Margin="24,8,16,8">
+            <WrapPanel x:Name="LogActions" Grid.Row="1" Margin="24,8,16,0">
                 <Button x:Name="AllButton" Content="{DynamicResource Lang_LogViewer_All}" Style="{StaticResource ActionButton}" Click="All_Click"/>
                 <Button x:Name="ErrorsButton" Content="{DynamicResource Lang_LogViewer_Errors}" Style="{StaticResource ActionButton}" Click="Errors_Click"/>
                 <Button Content="{DynamicResource Lang_LogViewer_Refresh}" Style="{StaticResource ActionButton}" Click="Refresh_Click"/>
-                <Button Content="{DynamicResource Lang_LogViewer_Copy}" Style="{StaticResource ActionButton}" Click="Copy_Click"/>
+                <Button x:Name="CopyButton" Content="{DynamicResource Lang_LogViewer_Copy}" Style="{StaticResource ActionButton}" Click="Copy_Click"/>
                 <Button Content="{DynamicResource Lang_Tray_OpenLogs}" Style="{StaticResource ActionButton}" Click="OpenFolder_Click"/>
             </WrapPanel>
-            <Border Grid.Row="2" Margin="24,0" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource BorderBrush}"
+            <Grid Grid.Row="2" Margin="24,0,24,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="32"/>
+                </Grid.ColumnDefinitions>
+                <Grid>
+                    <TextBox x:Name="LogSearchInput" Style="{StaticResource TextInput}" Height="32" FontSize="12" Padding="10,0"
+                             TextChanged="LogSearchInput_TextChanged"
+                             AutomationProperties.Name="{DynamicResource Lang_LogViewer_Search}"/>
+                    <TextBlock x:Name="LogSearchPlaceholder" Text="{DynamicResource Lang_LogViewer_Search}" Margin="12,0"
+                               VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" FontSize="12" IsHitTestVisible="False"/>
+                </Grid>
+                <Button x:Name="ClearLogSearchButton" Grid.Column="2" Content="×" Height="32" Padding="0" FontSize="16"
+                        Style="{StaticResource QuietButton}" IsEnabled="False" Click="ClearSearch_Click"
+                        ToolTip="{DynamicResource Lang_NameFont_ClearSearch}"/>
+            </Grid>
+            <Border Grid.Row="3" Margin="24,0" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource BorderBrush}"
                     BorderThickness="1" CornerRadius="8">
                 <TextBox x:Name="LogTextBox" Margin="16" BorderThickness="0" Background="Transparent"
                          Foreground="{StaticResource TextBrush}" FontFamily="Cascadia Mono, Consolas" FontSize="12"
                          IsReadOnly="True" TextWrapping="NoWrap"
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
             </Border>
-            <TextBlock x:Name="StatusText" Grid.Row="3" Margin="24,0" VerticalAlignment="Center"
+            <TextBlock x:Name="StatusText" Grid.Row="4" Margin="24,0" VerticalAlignment="Center"
                        Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap"/>
         </Grid>
     </Border>

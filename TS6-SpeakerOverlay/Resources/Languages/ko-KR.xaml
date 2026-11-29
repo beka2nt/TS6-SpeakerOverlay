@@ -6,9 +6,6 @@
     <s:String x:Key="Lang_ServerSource">표시할 서버</s:String>
     <s:String x:Key="Lang_ServerSource_Empty">연결된 서버 없음</s:String>
     <s:String x:Key="Lang_ServerSource_Description">오버레이에 표시할 서버를 선택하세요. 선택은 자동으로 저장됩니다.</s:String>
-    <s:String x:Key="Lang_Language">인터페이스 언어</s:String>
-    <s:String x:Key="Lang_Language_Description">메뉴와 설정에 사용할 언어를 선택하세요.</s:String>
-    <s:String x:Key="Lang_InterfaceLanguage">표시 언어</s:String>
     <s:String x:Key="Lang_Appearance">모양</s:String>
     <s:String x:Key="Lang_Appearance_Description">오버레이의 정보 밀도와 시각적 강조를 조정하세요.</s:String>
     <s:String x:Key="Lang_FontSize">글자 크기</s:String>
@@ -16,8 +13,6 @@
     <s:String x:Key="Lang_Spacing">간격</s:String>
     <s:String x:Key="Lang_Opacity">불투명도</s:String>
     <s:String x:Key="Lang_Scale">화면 배율</s:String>
-    <s:String x:Key="Lang_Behavior">동작</s:String>
-    <s:String x:Key="Lang_Behavior_Description">멤버 변경과 발언 상태의 표시 방식을 설정하세요.</s:String>
     <s:String x:Key="Lang_EnableNotify">알림 사용</s:String>
     <s:String x:Key="Lang_ServerNotifications">서버 접속 및 종료</s:String>
     <s:String x:Key="Lang_ChannelNotifications">현재 채널 입장 및 퇴장</s:String>
@@ -37,7 +32,6 @@
     <s:String x:Key="Lang_Save">완료</s:String>
     <s:String x:Key="Lang_Unlocked">잠금 해제: 끌어서 이동</s:String>
     <s:String x:Key="Lang_PositionOverlay">여기를 끌어서 배치 · Ctrl+L로 잠금</s:String>
-    <s:String x:Key="Lang_Locked">잠김: 클릭 통과 활성화</s:String>
     <s:String x:Key="Lang_AvatarMode">멤버 표시 방식</s:String>
     <s:String x:Key="Lang_AvatarMode_Description">오버레이에서 멤버를 구분할 표시 방식을 선택하세요.</s:String>
     <s:String x:Key="Lang_TalkingColor">발언 표시 색상</s:String>
@@ -141,4 +135,25 @@
     <s:String x:Key="Lang_Port_Ambiguous">TS 수신 포트가 여러 개입니다. 수동 모드에서 지정하세요</s:String>
     <s:String x:Key="Lang_Port_Authorization">TS에서 원격 앱 권한을 확인하거나 승인하세요</s:String>
     <s:String x:Key="Lang_Port_InspectionFailed">TS 수신 정보를 읽을 수 없습니다. 수동으로 포트를 지정하세요</s:String>
+    <s:String x:Key="Lang_Close">닫기</s:String>
+    <s:String x:Key="Lang_Status_Away">자리 비움</s:String>
+    <s:String x:Key="Lang_Notify_MemberFallback">멤버 #{0}</s:String>
+    <s:String x:Key="Lang_Tray_StatusHidden">숨김</s:String>
+    <s:String x:Key="Lang_Tray_StatusLocked">잠금</s:String>
+    <s:String x:Key="Lang_Tray_StatusUnlocked">잠금 해제</s:String>
+    <s:String x:Key="Lang_Overlay_MoreMembers">+{0}명 더 있음</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly">아바타 전용 가로 배열</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly_Description">아바타만 표시 모드에서 아바타를 가로로 나열합니다. 상단·하단 HUD에 적합합니다.</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers">발언자 상단 우선 정렬</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers_Description">현재 말하거나 최근에 말한 멤버를 목록 위쪽에 표시합니다.</s:String>
+    <s:String x:Key="Lang_MaxUsers">최대 표시 인원</s:String>
+    <s:String x:Key="Lang_MaxUsers_Description">오버레이에 동시에 표시할 멤버 수를 제한합니다(0 = 제한 없음). 발언 중인 멤버는 우선 유지됩니다.</s:String>
+    <s:String x:Key="Lang_MaxUsers_Unlimited">제한 없음</s:String>
+    <s:String x:Key="Lang_Hotkeys_Title">전역 단축키</s:String>
+    <s:String x:Key="Lang_Hotkeys_Enable">게임 내 전역 단축키 사용</s:String>
+    <s:String x:Key="Lang_Hotkeys_Description">Ctrl+Alt+L로 잠금/클릭 통과를 전환하고 Ctrl+Alt+H로 오버레이를 표시하거나 숨깁니다.</s:String>
+    <s:String x:Key="Lang_Hotkeys_Active">활성화됨: Ctrl+Alt+L 잠금 전환 · Ctrl+Alt+H 표시/숨김</s:String>
+    <s:String x:Key="Lang_Hotkeys_Conflict">전역 단축키를 등록할 수 없습니다. 다른 앱에서 이미 사용 중일 수 있습니다.</s:String>
+    <s:String x:Key="Lang_LogViewer_Search">로그 내용 검색…</s:String>
+    <s:String x:Key="Lang_LogViewer_Copied">복사됨</s:String>
 </ResourceDictionary>

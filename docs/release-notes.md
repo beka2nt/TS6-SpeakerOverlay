@@ -1,3 +1,38 @@
+## v1.8.0 — 悬浮窗动效与交互升级、设置预览重制与底层稳定性加固 / Visual polish, HUD layout & stability overhaul
+
+### 中文
+
+- **悬浮窗视觉与 HUD 能力升级**：
+  - 说话声量条升级为 24fps 低耗呼吸律动，通知气泡新增入场微移与平滑淡出收起并限制最多同时显示 4 条。
+  - 新增**仅头像横排布局**，适配顶部/底部居中游戏 HUD；头像首字母字号随头像尺寸自适应，并优化本地高清头像解码缩放。
+  - 新增**说话者置顶排序**（正在发言与最近发言优先）与**最大显示人数**上限控制（超出时显示 `+N` 成员折叠徽标，发言中成员优先保留）。
+  - 悬浮窗窗口自动隐藏于 `Alt+Tab` 切换列表，并在锁定穿透态叠加防抢焦标志（`WS_EX_NOACTIVATE`）。
+- **设置与日志界面美化与交互提升**：
+  - 右侧实时预览重制为**双成员真实同步预览**（1 位说话高亮 + 1 位静默闭麦），实时响应亮灯边框/底色、列表间距、横排仅头像、只显示说话者与对齐设置。
+  - 预设颜色按钮新增选中态高亮外环；成员名字字体下拉列表直接预览目标字体样式（`Aa 示`）；设置窗口居中显示且支持 `Esc` 快捷关闭。
+  - 日志查看器新增实时关键词搜索过滤与“已复制”按钮反馈，同样支持 `Esc` 关闭。
+- **游戏内全局快捷键与连接/底层加固**：
+  - 新增可选**全局快捷键**（`Ctrl+Alt+L` 切换锁定/鼠标穿透，`Ctrl+Alt+H` 显隐悬浮窗），无需切出游戏即可操控，热键冲突时友好提示。
+  - 监听 TeamSpeak 主动断开服务器事件（`connectStatusChanged status=0`），即时清理断开服务器的旧名单；增强多 TeamSpeak 进程场景下的端口发现容错，并将归属校验移出 UI 线程。
+  - 修复 `Ctrl+L` 重复绑定及重置设置后托盘状态不同步的问题；配置保存升级为 250ms 防抖 + 线程安全写入 + 退出刷盘；缓存并冻结画刷/阴影资源；修复 `User.NameColor` 极端哈希溢出、定时取消令牌释放与属性更新布尔解析容错。
+  - 补齐 7 种语言全部 155 项翻译（清理残留硬编码与冗余旧键），CI 工作流支持 PR/push 自动回归测试。
+
+### English
+
+- **Overlay visuals & HUD upgrades**:
+  - Animated speaking voice bars (24fps low-CPU pulse), smooth toast slide/fade-out with a 4-item cap, adaptive avatar initials sizing, and high-quality decoded avatar caching.
+  - Added **Horizontal avatar-only row** for top/bottom HUDs, **Prioritize active speakers** sorting, and **Maximum visible members** capping with a `+N` overflow badge while keeping active speakers visible.
+  - Overlay stays hidden from `Alt+Tab` (`WS_EX_TOOLWINDOW`) and avoids stealing game focus when locked (`WS_EX_NOACTIVATE`).
+- **Settings & log viewer polish**:
+  - Upgraded the live preview rail to a **two-member live preview** (speaking + silent muted) reflecting talking borders/surface tint, spacing, horizontal avatar mode, speaker-only mode, and alignment.
+  - Added active ring indicator on color swatches, inline font preview (`Aa 示`) in the font dropdown, `CenterScreen` startup, and `Esc` to close both Settings and Log Viewer.
+  - Added live keyword search and temporary "Copied" feedback in the Log Viewer.
+- **Global hotkeys & reliability hardening**:
+  - Added optional **global in-game hotkeys** (`Ctrl+Alt+L` lock/click-through toggle, `Ctrl+Alt+H` show/hide) with conflict detection.
+  - Handled TS6 server disconnect status (`status=0`) to clear stale rosters immediately; moved TeamSpeak ownership verification off the UI thread; hardened multi-process discovery and boolean property parsing.
+  - Fixed `Ctrl+L`/reset tray desynchronization, added debounced thread-safe config saving with exit flush, cached frozen brushes/effects, fixed `User.NameColor` `int.MinValue` hash overflow and talk-timer CTS cleanup.
+  - Synchronized all 7 languages (155 keys each, zero missing/unused keys) and enabled push/PR automated regression testing in GitHub Actions.
+
 ## v1.7.6 — 自动端口识别与连接修复 / Port discovery and connection fixes
 
 ### 中文

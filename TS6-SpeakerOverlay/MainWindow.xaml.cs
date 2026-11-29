@@ -17,6 +17,7 @@ namespace TS6_SpeakerOverlay
         private readonly OverlayPlacementController _placement;
         private readonly MainViewModel _viewModel;
         private readonly bool _enableShellIntegration;
+        private readonly GlobalHotkeyService? _hotkeys;
         private TrayIconHelper? _trayIcon;
         private Views.SettingsWindow? _settingsWindow;
         private bool _isDragging;
@@ -34,9 +35,14 @@ namespace TS6_SpeakerOverlay
             _dragInputTimer = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(16) };
             _dragInputTimer.Tick += (_, _) => UpdateDrag();
             viewModel.PositionPresetRequested += _placement.ApplyPreset;
+            viewModel.PropertyChanged += ViewModel_PropertyChanged;
+            viewModel.Config.PropertyChanged += Config_PropertyChanged;
             if (enableShellIntegration)
+            {
                 _trayIcon = new TrayIconHelper(this, GetIsLocked, Lock, Unlock, OpenSettings, RefreshData,
                     trayIcon => _trayIcon = trayIcon);
+                _hotkeys = new GlobalHotkeyService(this, ToggleLock, ToggleVisibility);
+            }
 
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
@@ -57,10 +63,39 @@ namespace TS6_SpeakerOverlay
         {
             Left = _viewModel.Config.WindowLeft;
             Top = _viewModel.Config.WindowTop;
+            WindowHelper.HideFromTaskSwitcher(this);
             _placement.EnsureVisible();
             if (_viewModel.Config.PositionPreset is OverlayPosition preset) _placement.ApplyPreset(preset);
             if (_viewModel.IsOverlayLocked) WindowHelper.EnableClickThrough(this);
+            ApplyGlobalHotkeys();
             _trayIcon?.UpdateTrayIcon();
+        }
+
+        private void Config_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(AppConfig.EnableGlobalHotkeys))
+                ApplyGlobalHotkeys();
+        }
+
+        private void ApplyGlobalHotkeys()
+        {
+            if (_hotkeys == null) return;
+            bool enabled = _viewModel.Config.EnableGlobalHotkeys;
+            bool ok = _hotkeys.SetEnabled(enabled);
+            _viewModel.GlobalHotkeysUnavailable = enabled && !ok;
+        }
+
+        private void ToggleVisibility()
+        {
+            if (Visibility == Visibility.Visible)
+            {
+                Hide();
+                _trayIcon?.UpdateTrayIcon();
+            }
+            else
+            {
+                ShowOverlay();
+            }
         }
 
         private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -152,22 +187,42 @@ namespace TS6_SpeakerOverlay
             e.Handled = true;
         }
 
+        private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(MainViewModel.IsOverlayLocked)) return;
+            ApplyLockState(_viewModel.IsOverlayLocked);
+        }
+
+        private void ApplyLockState(bool isLocked)
+        {
+            if (isLocked)
+            {
+                if (_isDragging)
+                {
+                    EndDrag();
+                    ReleaseMouseCapture();
+                }
+                WindowHelper.EnableClickThrough(this);
+            }
+            else
+            {
+                WindowHelper.DisableClickThrough(this);
+            }
+            _trayIcon?.UpdateTrayIcon();
+        }
+
         private bool GetIsLocked() => _viewModel.IsOverlayLocked;
 
         private void Lock()
         {
             if (_viewModel.IsOverlayLocked) return;
-            WindowHelper.EnableClickThrough(this);
             _viewModel.IsOverlayLocked = true;
-            _trayIcon?.UpdateTrayIcon();
         }
 
         private void Unlock()
         {
             if (!_viewModel.IsOverlayLocked) return;
-            WindowHelper.DisableClickThrough(this);
             _viewModel.IsOverlayLocked = false;
-            _trayIcon?.UpdateTrayIcon();
         }
 
         private void ToggleLock()
@@ -180,6 +235,9 @@ namespace TS6_SpeakerOverlay
             _topmostTimer?.Stop();
             _dragInputTimer.Stop();
             _viewModel.PositionPresetRequested -= _placement.ApplyPreset;
+            _viewModel.PropertyChanged -= ViewModel_PropertyChanged;
+            _viewModel.Config.PropertyChanged -= Config_PropertyChanged;
+            _hotkeys?.Dispose();
             _placement.Dispose();
             _trayIcon?.Dispose();
             _viewModel.Dispose();

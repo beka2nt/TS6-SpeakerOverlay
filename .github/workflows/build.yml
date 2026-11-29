@@ -5,8 +5,15 @@ permissions:
 
 on:
   push:
+    branches:
+      - main
+      - dev
     tags:
-      - "v*" # 当你推送 v1.0, v1.1 等标签时触发
+      - "v*" # 当你推送 v1.8.0 等标签时触发构建与发布
+  pull_request:
+    branches:
+      - main
+      - dev
 
 jobs:
   build:
@@ -14,15 +21,15 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '10.0.x' # 使用 .NET 10
 
     - name: Restore dependencies
-      run: dotnet restore ./TS6-SpeakerOverlay/TS6-SpeakerOverlay.csproj
+      run: dotnet restore ./TS6-SpeakerOverlay.slnx
 
     - name: Run offline regression tests
       # Run the offline protocol/UI regression checks before producing a release.
@@ -31,13 +38,14 @@ jobs:
       run: dotnet run --project tests/TS6-SpeakerOverlay.RegressionTests/TS6-SpeakerOverlay.RegressionTests.csproj -c Release
 
     - name: Publish EXE
-      # 使用你熟悉的单文件打包命令
+      if: startsWith(github.ref, 'refs/tags/')
+      # 使用单文件打包命令
       run: |
         cd TS6-SpeakerOverlay
         dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o ./publish_output
 
     - name: Upload Release Asset
-      uses: softprops/action-gh-release@v1
+      uses: softprops/action-gh-release@v2
       if: startsWith(github.ref, 'refs/tags/')
       with:
         files: TS6-SpeakerOverlay/publish_output/TS6-SpeakerOverlay.exe

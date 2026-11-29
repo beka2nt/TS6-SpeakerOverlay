@@ -6,9 +6,6 @@
     <s:String x:Key="Lang_ServerSource">Servidor del overlay</s:String>
     <s:String x:Key="Lang_ServerSource_Empty">Ningún servidor conectado</s:String>
     <s:String x:Key="Lang_ServerSource_Description">Elige el servidor que muestra el overlay. La selección se guarda automáticamente.</s:String>
-    <s:String x:Key="Lang_Language">Idioma de la interfaz</s:String>
-    <s:String x:Key="Lang_Language_Description">Elige el idioma de los menús y la configuración.</s:String>
-    <s:String x:Key="Lang_InterfaceLanguage">Idioma de visualización</s:String>
     <s:String x:Key="Lang_Appearance">Apariencia</s:String>
     <s:String x:Key="Lang_Appearance_Description">Ajusta la densidad de información y el énfasis visual del overlay.</s:String>
     <s:String x:Key="Lang_FontSize">Tamaño de texto</s:String>
@@ -16,8 +13,6 @@
     <s:String x:Key="Lang_Spacing">Espaciado</s:String>
     <s:String x:Key="Lang_Opacity">Opacidad</s:String>
     <s:String x:Key="Lang_Scale">Escala</s:String>
-    <s:String x:Key="Lang_Behavior">Comportamiento</s:String>
-    <s:String x:Key="Lang_Behavior_Description">Controla cómo se muestran los cambios de miembros y la actividad de voz.</s:String>
     <s:String x:Key="Lang_EnableNotify">Activar notificaciones</s:String>
     <s:String x:Key="Lang_ServerNotifications">Conexiones y salidas del servidor</s:String>
     <s:String x:Key="Lang_ChannelNotifications">Entradas y salidas del canal actual</s:String>
@@ -37,7 +32,6 @@
     <s:String x:Key="Lang_Save">Listo</s:String>
     <s:String x:Key="Lang_Unlocked">DESBLOQUEADO: arrastra para mover</s:String>
     <s:String x:Key="Lang_PositionOverlay">Arrastra aquí para colocar · Ctrl+L para bloquear</s:String>
-    <s:String x:Key="Lang_Locked">BLOQUEADO: los clics pasan a través</s:String>
     <s:String x:Key="Lang_AvatarMode">Modo de visualización</s:String>
     <s:String x:Key="Lang_AvatarMode_Description">Elige cómo se identifican los miembros en el overlay.</s:String>
     <s:String x:Key="Lang_TalkingColor">Color de actividad de voz</s:String>
@@ -141,4 +135,25 @@
     <s:String x:Key="Lang_Port_Ambiguous">Se encontraron varios puertos de TS. Especifica uno en modo manual</s:String>
     <s:String x:Key="Lang_Port_Authorization">Confirma o revisa la autorización de Remote Apps en TS</s:String>
     <s:String x:Key="Lang_Port_InspectionFailed">No se pueden leer los puertos de TS. Especifica uno manualmente</s:String>
+    <s:String x:Key="Lang_Close">Cerrar</s:String>
+    <s:String x:Key="Lang_Status_Away">Ausente</s:String>
+    <s:String x:Key="Lang_Notify_MemberFallback">Miembro #{0}</s:String>
+    <s:String x:Key="Lang_Tray_StatusHidden">Oculto</s:String>
+    <s:String x:Key="Lang_Tray_StatusLocked">Bloqueado</s:String>
+    <s:String x:Key="Lang_Tray_StatusUnlocked">Desbloqueado</s:String>
+    <s:String x:Key="Lang_Overlay_MoreMembers">+{0} más</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly">Fila horizontal en Solo avatar</s:String>
+    <s:String x:Key="Lang_HorizontalAvatarOnly_Description">Coloca los avatares en horizontal en el modo Solo avatar, ideal para HUD superior o inferior.</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers">Priorizar a quien habla</s:String>
+    <s:String x:Key="Lang_PrioritizeSpeakers_Description">Mantiene arriba a los miembros que están hablando o hablaron recientemente.</s:String>
+    <s:String x:Key="Lang_MaxUsers">Máximo de miembros visibles</s:String>
+    <s:String x:Key="Lang_MaxUsers_Description">Limita cuántos miembros se muestran a la vez (0 = sin límite). Quienes hablan permanecen visibles.</s:String>
+    <s:String x:Key="Lang_MaxUsers_Unlimited">Sin límite</s:String>
+    <s:String x:Key="Lang_Hotkeys_Title">Atajos globales</s:String>
+    <s:String x:Key="Lang_Hotkeys_Enable">Activar atajos globales en juegos</s:String>
+    <s:String x:Key="Lang_Hotkeys_Description">Ctrl+Alt+L alterna bloqueo/clics transparentes y Ctrl+Alt+H muestra u oculta el overlay.</s:String>
+    <s:String x:Key="Lang_Hotkeys_Active">Activo: Ctrl+Alt+L bloqueo · Ctrl+Alt+H mostrar/ocultar</s:String>
+    <s:String x:Key="Lang_Hotkeys_Conflict">No se pudieron registrar los atajos; otra aplicación puede estar usándolos.</s:String>
+    <s:String x:Key="Lang_LogViewer_Search">Filtrar entradas del registro…</s:String>
+    <s:String x:Key="Lang_LogViewer_Copied">Copiado</s:String>
 </ResourceDictionary>

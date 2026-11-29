@@ -295,20 +295,21 @@ namespace TS6_SpeakerOverlay.Helpers
             if (!isVisible)
             {
                 iconColor = Color.Gray;
-                statusKey = " (Hidden)"; 
+                statusKey = $" ({LanguageHelper.GetString("Lang_Tray_StatusHidden")})";
             }
             else if (isLocked)
             {
                 iconColor = Color.FromArgb(79, 205, 142);
-                statusKey = " (Locked)";
+                statusKey = $" ({LanguageHelper.GetString("Lang_Tray_StatusLocked")})";
             }
             else
             {
                 iconColor = Color.DodgerBlue;
-                statusKey = " (Unlocked)";
+                statusKey = $" ({LanguageHelper.GetString("Lang_Tray_StatusUnlocked")})";
             }
 
-            _notifyIcon.Text = "TS6 Speaker Overlay" + statusKey;
+            string tooltip = "TS6 Speaker Overlay" + statusKey;
+            _notifyIcon.Text = tooltip.Length > 63 ? tooltip[..63] : tooltip;
 
             if (_statusLabel != null)
             {
