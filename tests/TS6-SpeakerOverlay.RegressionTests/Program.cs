@@ -68,6 +68,11 @@ internal static class Program
                 Console.WriteLine($"PASS: {ConnectionLifecycleChecks.Run()} connection lifecycle checks; no real TeamSpeak connection.");
                 return 0;
             }
+            if (args.Length == 1 && args[0] == "--check-settings")
+            {
+                Console.WriteLine($"PASS: {SettingsOrganizationChecks.Run()} settings checks.");
+                return 0;
+            }
             if (args.Length == 2 && args[0] == "--preview-settings")
             {
                 SettingsOrganizationChecks.RenderPreviews(args[1]);

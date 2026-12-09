@@ -6,9 +6,9 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 ![Windows x64](https://img.shields.io/badge/Windows-x64-168F76)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
-![Source version](https://img.shields.io/badge/source-v1.8.0-168F76)
+![Source version](https://img.shields.io/badge/source-v1.8.1-168F76)
 
-当前源码版本为 **1.8.0**。下载链接指向 GitHub Releases 中最新的已发布版本；也可以按下方说明构建当前源码。
+当前源码版本为 **1.8.1**。下载链接指向 GitHub Releases 中最新的已发布版本；也可以按下方说明构建当前源码。
 
 本次界面精修参考 unslop 的小范围流程，保留原生 WPF/WinForms 实现与既有功能；[设计记录与署名](docs/ui-polish.md)。
 
@@ -17,15 +17,15 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 ![设置界面](docs/images/settings.png)
 
 <details>
-<summary>查看应用与日志设置、托盘菜单</summary>
+<summary>查看连接、应用、关于和托盘</summary>
 
-![应用与日志](docs/images/settings-diagnostics.png)
+![应用设置](docs/images/settings-diagnostics.png)
+
+![关于与软件更新](docs/images/settings-about.png)
 
 ![托盘菜单](docs/images/tray-menu.png)
 
 ![日志窗口（虚构测试数据）](docs/images/log-viewer.png)
-
-![字体搜索](docs/images/font-search.png)
 
 ![自动识别远程应用端口（虚构测试数据）](docs/images/connection-auto-port.png)
 
@@ -47,7 +47,7 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 - **随 Windows 启动**：也可选择登录后直接显示；同时开启两个启动选项时，优先等待 TeamSpeak。
 - **应用内日志**：查看最近记录、关键词搜索过滤、筛选错误、刷新与带提示反馈的复制，也可打开日志文件夹。
 - **检查更新**：在设置页检查 GitHub 最新稳定版；默认启动时后台检查，可关闭。发现新版后在浏览器中下载，不静默替换程序。
-- **七种语言**：简体中文、English、한국어、Deutsch、Español、Français、Русский（全部 155 项文案完整对齐）；顶部常驻地球图标与“Language / 语言”入口，选项使用各语言原生名称。
+- **七种语言**：简体中文、English、한국어、Deutsch、Español、Français、Русский；左下角语言选择器显示国旗和各语言原生名称。
 
 ## 开始使用
 
@@ -55,8 +55,8 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 1. 启动 TeamSpeak 6，在“设置 → 远程应用程序”中确认接口已启用。
 2. 启动悬浮窗，在 TeamSpeak 弹出的授权提示中允许连接。
-3. 默认自动识别本机 TS 端口。双击托盘图标打开“设置 → 连接服务器”，可查看当前连接端口、诊断提示，或点击“重新检测”。
-4. 加入服务器与频道后，悬浮窗会自动获取名单，包括先开悬浮窗再进服的情况。若连接多个服务器，在“连接服务器”分类中选择展示来源。
+3. 默认自动识别本机 TS 端口。双击托盘图标打开“设置 → 连接”，可查看当前连接端口、诊断提示，或点击“重新检测”。
+4. 加入服务器与频道后，悬浮窗会自动获取名单，包括先开悬浮窗再进服的情况。若连接多个服务器，在“连接”页中选择展示来源。
 
 旧配置会默认启用自动识别，同时保留原端口。检测只检查当前 Windows 会话中、官方签名可验证的 TeamSpeak 进程拥有的本机监听，不扫描其他应用；共享端口存在其他进程的重叠监听时不会自动认证。连接中断后约每 5 秒重新检测，健康连接不会反复检测。发现多个候选且无法根据已记忆端口确定时，会提示切换手动模式。
 
@@ -66,17 +66,19 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 ### 设置分类
 
-- **显示外观**：头像模式、仅头像横排布局、只显示说话者、说话者置顶排序、最大显示人数、亮灯颜色（含当前选中外环）、字体与字号、头像大小、背景透明度。
-- **排列定位**：列表对齐、八方向预设、边缘间距与吸附、列表间距、整体缩放。
-- **进出通知**：通知总开关、服务器进出、当前频道进出。
-- **连接服务器**：展示服务器、自动识别或手动端口、当前连接端口、重新检测与状态刷新。
-- **应用与日志**：Windows / TeamSpeak 启动方式、全局快捷键开关、检查更新、查看日志和打开日志文件夹。
+设置左侧有五个带图标的入口。
 
-语言入口固定在顶部，分类切换不影响现有设置。右侧展示双成员（说话 + 静默闭麦）实时预览与自动保存说明；端口、外观和快捷键的修改即时生效，按 `Esc` 可直接关闭设置或日志窗口。
+- **悬浮窗**：显示模式、只显示说话者、整体缩放和快速定位，右侧保留双成员实时预览。高级设置包含字体、颜色、间距、吸附、排序和人数上限。
+- **连接**：连接状态、刷新或重连、自动识别或手动端口、当前端口和重新检测。连接多个服务器时可切换名单来源。
+- **通知**：开启总开关后可分别设置服务器和频道的进出提醒。
+- **应用**：启动方式、全局快捷键。高级设置中可以查看日志或恢复默认。
+- **关于**：版本号、检查更新、下载新版和启动时检查更新。
+
+左下角可切换语言。设置会自动保存，按 Esc 可关闭设置或日志窗口。
 
 ### 成员名字字体与字号
 
-在“设置 → 显示外观 → 成员名字字体”选择本机安装的字体，下拉列表中右侧会直接用目标字体渲染 `Aa 示` 预览；字号可在输入框中填写，也可用滑块调整，范围为 10–36。输入框在失去焦点后应用；无效输入会显示提示并保留上一次有效值。
+在“设置 → 悬浮窗 → 高级设置 → 成员名字字体”选择本机安装的字体，下拉列表中右侧会直接用目标字体渲染 `Aa 示` 预览；字号可在输入框中填写，也可用滑块调整，范围为 10–36。输入框在失去焦点后应用；无效输入会显示提示并保留上一次有效值。
 
 字体标签右侧的搜索框支持中英文名称、部分名称与不区分大小写筛选。当前字体始终保留；无匹配时会提示，点击“×”恢复完整列表。只有选择下拉列表中的字体才会应用，搜索文字不写入配置。
 
@@ -86,13 +88,13 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 左键单击托盘图标解锁，拖到合适位置后再单击锁定。左键双击打开设置（屏幕居中显示）；窗口已打开时直接回到该窗口。悬浮窗获得焦点时也可用 `Ctrl+L` 切换锁定状态，托盘图标与菜单会实时同步。
 
-在“设置 → 应用与日志”中可开启**游戏内全局快捷键**（默认关闭）：无需切出游戏，按 `Ctrl+Alt+L` 切换锁定/鼠标穿透，按 `Ctrl+Alt+H` 显示或隐藏悬浮窗；若热键已被其他软件占用，界面会给出明确提示。
+在“设置 → 应用”中可开启**游戏内全局快捷键**（默认关闭）：无需切出游戏，按 `Ctrl+Alt+L` 切换锁定/鼠标穿透，按 `Ctrl+Alt+H` 显示或隐藏悬浮窗；若热键已被其他软件占用，界面会给出明确提示。
 
 悬浮窗会自动隐藏于 `Alt+Tab` 切换列表，并在锁定穿透态启用防抢焦样式（`WS_EX_NOACTIVATE`）。“显示窗口”和“隐藏窗口”控制悬浮层可见性；“退出程序”会完全退出并立即刷盘保存配置。锁定状态会随设置保存，下次启动时恢复鼠标穿透。
 
 ### 对齐、预设与边缘吸附
 
-在“设置 → 排列定位”选择 **顶部 Top / 居中 Center / 底部 Bottom**。居中时，人数变少或静默成员隐藏后，剩余名单仍围绕悬浮窗中点显示；通知与锁定提示不会挤偏名单。
+在“设置 → 悬浮窗 → 高级设置”选择 **顶部 Top / 居中 Center / 底部 Bottom**。居中时，人数变少或静默成员隐藏后，剩余名单仍围绕悬浮窗中点显示；通知与锁定提示不会挤偏名单。
 
 八方向选择器提供四角和四条边的中点。顶部三项自动使用 Top，左右中点使用 Center，底部三项使用 Bottom；右侧预设同时让成员卡片靠右，顶部/底部中点则水平居中。预设作用于**悬浮窗当前所在屏幕的可用区域**，避开任务栏。
 
@@ -102,7 +104,7 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 ### 随 TeamSpeak 启动
 
-在“应用与日志”分类中开启“随 TeamSpeak 启动显示悬浮窗”，默认关闭。
+在“应用”页开启“随 TeamSpeak 启动显示悬浮窗”，默认关闭。
 
 开启后，软件为当前 Windows 用户登记登录启动项，登录后先在托盘等待，检测到 `TeamSpeak.exe` 后显示悬浮窗。手动打开会直接显示已有窗口；从托盘完全退出后，本次后台等待也会停止。
 
@@ -110,15 +112,15 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 ### 切换语言与检查更新
 
-设置页顶部固定显示地球图标和 **Language / 语言**，无需滚动即可选择语言。即使看不懂当前界面，也可在选项中找到 `한국어`、`Deutsch`、`Español` 等原生语言名称；托盘中也有相同的语言入口。切换立即生效，并自动保存。
+左下角的 **Language / 语言** 随时可用。选项和当前语言都显示对应国旗与原生名称。切换立即生效并自动保存，托盘也可打开设置。
 
-点击设置页顶部的“检查更新”。软件通过 GitHub 官方 API 读取本仓库最新稳定 Release，按数字比较版本，忽略草稿和预发布版。默认每次启动后台检查一次，不弹出打断使用的对话框；可在“应用与日志 → 软件更新”关闭“启动时检查更新”。
+在“设置 → 关于”点击“检查更新”。软件通过 GitHub 官方 API 读取本仓库最新稳定 Release，按数字比较版本，忽略草稿和预发布版。默认每次启动后台检查一次，不弹出打断使用的对话框；可在“关于 → 软件更新”关闭“启动时检查更新”。
 
-发现新版后，顶部按钮变为“下载新版”，在浏览器中打开官方 EXE 下载；若附件仍在上传，则打开 Release 页面。**下载完成后先退出旧版，再运行新版。** 此功能不会自动覆盖、安装或执行下载文件。网络错误或请求限流会给出提示，可稍后重试。检查更新无需 GitHub 登录，不会发送 TS 授权密钥、配置或日志。
+发现新版后，“下载新版”按钮可用，点击后在浏览器中打开官方 EXE 下载；若附件仍在上传，则打开 Release 页面。**下载完成后先退出旧版，再运行新版。** 此功能不会自动覆盖、安装或执行下载文件。网络错误或请求限流会给出提示，可稍后重试。检查更新无需 GitHub 登录，不会发送 TS 授权密钥、配置或日志。
 
 ## 日志与本地数据
 
-打开“设置 → 应用与日志 → 查看最近日志”，可以切换“仅错误”、按关键词实时搜索过滤、刷新和复制（复制后显示“已复制”提示），按 `Esc` 可关闭窗口。查看器最多展示最近五个日志文件中的 200 条匹配记录。
+打开“设置 → 应用 → 高级设置 → 查看最近日志”，可以切换“仅错误”、按关键词实时搜索过滤、刷新和复制（复制后显示“已复制”提示），按 `Esc` 可关闭窗口。查看器最多展示最近五个日志文件中的 200 条匹配记录。
 
 数据保存在 `%LOCALAPPDATA%/TS6-SpeakerOverlay/`：
 
@@ -134,7 +136,7 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 **一直等待加入服务器或无法连接**
 
-先查看“连接服务器”的诊断提示，确认 TeamSpeak 正在运行、远程应用接口已启用，并已允许悬浮窗连接。自动识别会跟随 TS 的有效监听；也可切换手动模式填写相同端口。v1.7.4 起通过 WebSocket 心跳判断连接，不再把频道静默视为断线。
+先查看“连接”页的诊断提示，确认 TeamSpeak 正在运行、远程应用接口已启用，并已允许悬浮窗连接。自动识别会跟随 TS 的有效监听；也可切换手动模式填写相同端口。v1.7.4 起通过 WebSocket 心跳判断连接，不再把频道静默视为断线。
 
 若提示 TS 正在运行但没有远程应用监听，自动识别无法修复 TS 自身绑定失败。Windows 保留端口等情况仍需在 TS 内改用可用端口并重新启用接口，悬浮窗随后自动跟随。软件不会修改 TS 设置、Windows 保留端口或防火墙。名单未更新时可点击“刷新状态”。断线时会立即重新连接，已连接时会先请求名单，连续两次没有回复后再重连。“重新检测”也可重新检查端口。
 
@@ -144,7 +146,7 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 **同时连接多个服务器**
 
-在“设置 → 连接服务器”选择“悬浮窗服务器”。成员列表和进出通知跟随所选服务器及当前频道。
+在“设置 → 连接”选择“悬浮窗服务器”。成员列表和进出通知跟随所选服务器及当前频道。
 
 ## 从源码构建
 
@@ -174,12 +176,13 @@ dotnet run --project tests/TS6-SpeakerOverlay.RegressionTests/TS6-SpeakerOverlay
 
 还会验证更新请求、数字版本比较、网络失败和取消处理、下载链接来源、七种语言资源与占位符、语言入口位置，以及 100% / 125% / 150% / 200% DPI 下的托盘布局。
 
-当前共有 **843 项离线回归检查**，包括真实但不可见窗口的定位与 Shift 锁轴、七种语言（155 项完整对齐）、字体搜索与样式预览、双成员实时预览、共享样式、日志搜索，以及模拟 Remote Apps 服务的静默心跳、断线重连、启动后进服、主动断服清理和退出停止重试。托盘与稳定性检查涵盖单击与双击、`Ctrl+L`/重置锁定同步、防抖并发配置保存、画刷冻结缓存、说话者置顶与人数上限折叠、通知上限控制、多进程发现隔离与非 UI 线程归属校验。端口检查涵盖原生 IPv4/IPv6 监听、进程身份及归属、共享端口冲突、授权拒绝、旧连接迟到事件及密钥保存、即时切换与配置保存。测试不连接真实 TeamSpeak，也不读取其授权密钥，并已在 GitHub Actions 的 `push` / `pull_request` 与发布标签流程中自动运行。
+当前共有 **983 项离线回归检查**，包括真实但不可见窗口的定位与 Shift 锁轴、七种语言及对应国旗、字体搜索与样式预览、双成员实时预览、共享样式、日志搜索，以及模拟 Remote Apps 服务的静默心跳、断线重连、启动后进服、主动断服清理和退出停止重试。托盘与稳定性检查涵盖单击与双击、`Ctrl+L`/重置锁定同步、防抖并发配置保存、画刷冻结缓存、说话者置顶与人数上限折叠、通知上限控制、多进程发现隔离与非 UI 线程归属校验。端口检查涵盖原生 IPv4/IPv6 监听、进程身份及归属、共享端口冲突、授权拒绝、旧连接迟到事件及密钥保存、即时切换与配置保存。测试不连接真实 TeamSpeak，也不读取其授权密钥，并已在 GitHub Actions 的 `push` / `pull_request` 与发布标签流程中自动运行。
 
 ## 更新记录
 
 | 版本 | 更新 |
 | --- | --- |
+| 1.8.1 | 设置改为五项左侧导航，端口选项直接显示，软件更新移入「关于」，七种语言显示国旗。 |
 | 1.8.0 | 声量条律动、仅头像横排 HUD、说话者置顶与人数上限折叠；双成员实时预览、色块选中态、字体样式预览与日志搜索；全局快捷键（`Ctrl+Alt+L` / `Ctrl+Alt+H`）、防 `Alt+Tab`/防抢焦、防抖配置持久化与全面稳定性加固。 |
 | 1.7.6 | 自动识别和记忆远程应用端口，进服后自动同步名单，手动刷新可重连；托盘单击切换拖动，双击打开或唤回设置。 |
 | 1.7.5 | 保留字体下拉框并增加中英文字体搜索，支持清除与无匹配提示，搜索不改变已选字体。 |
@@ -201,7 +204,9 @@ dotnet run --project tests/TS6-SpeakerOverlay.RegressionTests/TS6-SpeakerOverlay
 
 ## English
 
-TS6 Speaker Overlay is a Windows x64 voice overlay for TeamSpeak 6. The current source version is **1.8.0**.
+TS6 Speaker Overlay is a Windows x64 voice overlay for TeamSpeak 6. The current source version is **1.8.1**.
+
+Version 1.8.1 puts settings in five sidebar sections: Overlay, Connection, Notifications, App, and About. Port controls are visible on the Connection page, and updates live under About. The language selector in the sidebar shows a flag alongside each native name.
 
 Version 1.8.0 introduces low-CPU animated voice bars, horizontal avatar-only HUD layout, active-speaker prioritization, visible member caps with `+N` overflow badge, a two-member live settings preview, active swatch rings, inline font previews, log search with copy feedback, optional global in-game hotkeys (`Ctrl+Alt+L` / `Ctrl+Alt+H`), `Alt+Tab`/focus-safe overlay styles, TS6 disconnect cleanup, debounced thread-safe config saving, and full seven-language localization parity.
 
@@ -232,10 +237,10 @@ Version 1.7.1 samples physical Shift key state while dragging, including when th
 - Hold Shift while dragging to lock the first horizontal/vertical direction; releasing Shift resumes free movement without a jump. Manual dragging detaches the preset but retains member alignment.
 - Optional Windows sign-in startup that waits until TeamSpeak launches, or immediate display at Windows sign-in (the TeamSpeak waiting option takes priority when both are enabled).
 - In-app logs with live keyword search, error filtering, refresh, copy confirmation feedback, and `Esc` to close.
-- Check GitHub's latest stable release from Settings. Optional startup checking is enabled by default.
-- Chinese, English, Korean, German, Spanish, French and Russian interfaces (155 synchronized keys each); native language names remain visible in the fixed-top Language / 语言 selector.
+- Check GitHub's latest stable release under **Settings → About**. Optional startup checking is enabled by default.
+- Chinese, English, Korean, German, Spanish, French and Russian interfaces, with flags and native names in the sidebar language selector.
 
-Update checks require no GitHub login and send no TeamSpeak keys, settings or logs. Available updates open the official EXE download in your browser (or the release page while an asset is still uploading). Exit the old version before running the download; the app does not silently install or replace itself. Startup checking can be disabled under App & logs.
+Update checks require no GitHub login and send no TeamSpeak keys, settings or logs. Available updates open the official EXE download in your browser (or the release page while an asset is still uploading). Exit the old version before running the download; the app does not silently install or replace itself. Startup checking can be disabled under **About**.
 
 ### Setup and controls
 
@@ -250,13 +255,13 @@ Automatic discovery requires an official TeamSpeak signature and the current Win
 
 If TeamSpeak has no Remote Apps listener, enable its interface or resolve its binding failure in TeamSpeak first. Windows-reserved ports may require choosing another TS port; the overlay can then follow it. The overlay does not change TS settings, reserved ports or firewall rules.
 
-Single-click the tray icon to unlock the overlay, drag it into place, then single-click again for click-through. Double-click opens or restores the settings window (`Esc` closes settings and log viewer). `Ctrl+L` toggles lock when the overlay has focus, and optional global hotkeys (**Settings → App & logs**) let you toggle lock (`Ctrl+Alt+L`) or visibility (`Ctrl+Alt+H`) directly in-game. Changes save automatically with debounced disk writes and flush on exit.
+Single-click the tray icon to unlock the overlay, drag it into place, then single-click again for click-through. Double-click opens or restores the settings window (`Esc` closes settings and log viewer). `Ctrl+L` toggles lock when the overlay has focus, and optional global hotkeys (**Settings → App**) let you toggle lock (`Ctrl+Alt+L`) or visibility (`Ctrl+Alt+H`) directly in-game. Changes save automatically with debounced disk writes and flush on exit.
 
 Enable **Show overlay when TeamSpeak starts** to register current-user Windows sign-in startup. The app waits in the tray and shows the overlay when `TeamSpeak.exe` is detected. Alternatively, enable **Show at Windows sign-in** to show immediately. The TeamSpeak waiting option takes priority when both are enabled. Turn both options off to remove the registration. Exiting the app stops the current background wait.
 
 ### Logs and builds
 
-Open **Settings → App & logs → View recent logs** to filter errors, search by keyword, refresh or copy (with temporary confirmation feedback). The viewer shows up to 200 matching entries from the five latest log files. Data is stored under `%LOCALAPPDATA%/TS6-SpeakerOverlay/`; logs rotate at 3 MB per file, keeping the latest 30 files. API key fields are redacted, and the saved authorization key is protected with Windows DPAPI for the current user.
+Open **Settings → App → Advanced settings → View recent logs** to filter errors, search by keyword, refresh or copy (with temporary confirmation feedback). The viewer shows up to 200 matching entries from the five latest log files. Data is stored under `%LOCALAPPDATA%/TS6-SpeakerOverlay/`; logs rotate at 3 MB per file, keeping the latest 30 files. API key fields are redacted, and the saved authorization key is protected with Windows DPAPI for the current user.
 
 The project ships with **843 offline regression checks** covering placement, native Shift-drag, protocol reliability, multi-process discovery, UI contrast/layout, seven-language parity, live preview, log search, and stability hardening — run automatically in GitHub Actions on push, pull requests, and release tags.
 

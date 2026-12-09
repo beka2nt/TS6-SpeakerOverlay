@@ -21,7 +21,7 @@
     <s:String x:Key="Lang_Notify_ServerLeft">{0} hat den Server verlassen</s:String>
     <s:String x:Key="Lang_Notify_ChannelJoined">{0} hat deinen Kanal betreten</s:String>
     <s:String x:Key="Lang_Notify_ChannelLeft">{0} hat deinen Kanal verlassen</s:String>
-    <s:String x:Key="Lang_ShowOnlyTalking">Sprechermodus wie bei Discord</s:String>
+    <s:String x:Key="Lang_ShowOnlyTalking">Nur Sprechende anzeigen</s:String>
     <s:String x:Key="Lang_ShowOnlyTalking_Description">Bei Stille ausgeblendet; zeigt nur gerade sprechende Mitglieder.</s:String>
     <s:String x:Key="Lang_AutoStart">Bei Windows-Anmeldung anzeigen</s:String>
     <s:String x:Key="Lang_AutoStart_Description">Sofort nach der Anmeldung anzeigen. Sind beide Optionen aktiv, hat die TeamSpeak-Option unten Vorrang.</s:String>
@@ -106,11 +106,11 @@
     <s:String x:Key="Lang_Position_BottomLeft">Unten links</s:String>
     <s:String x:Key="Lang_Position_BottomCenter">Unten Mitte</s:String>
     <s:String x:Key="Lang_Position_BottomRight">Unten rechts</s:String>
-    <s:String x:Key="Lang_Settings_Display">Anzeige &amp; Aussehen</s:String>
+    <s:String x:Key="Lang_Settings_Display">Overlay</s:String>
     <s:String x:Key="Lang_Settings_Position">Layout &amp; Position</s:String>
-    <s:String x:Key="Lang_Settings_Notifications">Benachrichtigungen</s:String>
+    <s:String x:Key="Lang_Settings_Notifications">Mitteilungen</s:String>
     <s:String x:Key="Lang_Settings_Connection">Verbindung</s:String>
-    <s:String x:Key="Lang_Settings_Application">App &amp; Protokolle</s:String>
+    <s:String x:Key="Lang_Settings_Application">App</s:String>
     <s:String x:Key="Lang_Settings_NotificationsDescription">Wählen Sie die gewünschten Meldungen zu Server- und Kanalbeitritten sowie Austritten.</s:String>
     <s:String x:Key="Lang_Settings_ApplicationDescription">Startverhalten, Updates und Aktivitätsprotokolle verwalten.</s:String>
     <s:String x:Key="Lang_Settings_Startup">Startverhalten</s:String>
@@ -156,4 +156,8 @@
     <s:String x:Key="Lang_Hotkeys_Conflict">Tastenkürzel konnten nicht registriert werden; evtl. bereits belegt.</s:String>
     <s:String x:Key="Lang_LogViewer_Search">Protokolleinträge filtern…</s:String>
     <s:String x:Key="Lang_LogViewer_Copied">Kopiert</s:String>
+    <s:String x:Key="Lang_Settings_About">Info</s:String>
+    <s:String x:Key="Lang_Settings_Advanced">Erweiterte Einstellungen</s:String>
+    <s:String x:Key="Lang_Settings_Reconnect">Neu verbinden</s:String>
+    <s:String x:Key="Lang_Settings_RefreshRoster">Liste aktualisieren</s:String>
 </ResourceDictionary>

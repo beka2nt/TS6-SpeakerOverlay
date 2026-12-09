@@ -21,7 +21,7 @@
     <s:String x:Key="Lang_Notify_ServerLeft">{0} a quitté le serveur</s:String>
     <s:String x:Key="Lang_Notify_ChannelJoined">{0} a rejoint votre salon</s:String>
     <s:String x:Key="Lang_Notify_ChannelLeft">{0} a quitté votre salon</s:String>
-    <s:String x:Key="Lang_ShowOnlyTalking">Mode vocal style Discord</s:String>
+    <s:String x:Key="Lang_ShowOnlyTalking">Afficher uniquement les personnes qui parlent</s:String>
     <s:String x:Key="Lang_ShowOnlyTalking_Description">Masqué en silence ; affiche uniquement les personnes qui parlent.</s:String>
     <s:String x:Key="Lang_AutoStart">Afficher à la connexion Windows</s:String>
     <s:String x:Key="Lang_AutoStart_Description">Affichage immédiat à la connexion. L'option TeamSpeak ci-dessous est prioritaire.</s:String>
@@ -108,11 +108,11 @@
     <s:String x:Key="Lang_Position_BottomLeft">En bas à gauche</s:String>
     <s:String x:Key="Lang_Position_BottomCenter">En bas au centre</s:String>
     <s:String x:Key="Lang_Position_BottomRight">En bas à droite</s:String>
-    <s:String x:Key="Lang_Settings_Display">Affichage et aspect</s:String>
+    <s:String x:Key="Lang_Settings_Display">Superposition</s:String>
     <s:String x:Key="Lang_Settings_Position">Disposition</s:String>
     <s:String x:Key="Lang_Settings_Notifications">Notifications</s:String>
     <s:String x:Key="Lang_Settings_Connection">Connexion</s:String>
-    <s:String x:Key="Lang_Settings_Application">Appli et journaux</s:String>
+    <s:String x:Key="Lang_Settings_Application">Application</s:String>
     <s:String x:Key="Lang_Settings_NotificationsDescription">Choisissez les notifications d’arrivée et de départ du serveur et du canal actuel.</s:String>
     <s:String x:Key="Lang_Settings_ApplicationDescription">Gérez le démarrage, les mises à jour et les journaux d’activité.</s:String>
     <s:String x:Key="Lang_Settings_Startup">Démarrage</s:String>
@@ -158,4 +158,8 @@
     <s:String x:Key="Lang_Hotkeys_Conflict">Impossible d&apos;enregistrer les raccourcis ; une autre application les utilise peut-être.</s:String>
     <s:String x:Key="Lang_LogViewer_Search">Filtrer les journaux…</s:String>
     <s:String x:Key="Lang_LogViewer_Copied">Copié</s:String>
+    <s:String x:Key="Lang_Settings_About">À propos</s:String>
+    <s:String x:Key="Lang_Settings_Advanced">Paramètres avancés</s:String>
+    <s:String x:Key="Lang_Settings_Reconnect">Reconnexion</s:String>
+    <s:String x:Key="Lang_Settings_RefreshRoster">Actualiser la liste</s:String>
 </ResourceDictionary>

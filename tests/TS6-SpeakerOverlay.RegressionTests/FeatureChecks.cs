@@ -162,8 +162,8 @@ internal static class FeatureChecks
             var selector = (System.Windows.Controls.ComboBox)window.FindName("LanguageSelector");
             Check(selector.Items.Count == 7 && (string?)selector.SelectedValue == language.Code,
                 language.Code + " settings binds native language selector");
-            Check(selector.TransformToAncestor(root).Transform(new System.Windows.Point()).Y < 146,
-                language.Code + " language is visible at top without scrolling");
+            Check(selector.TranslatePoint(new System.Windows.Point(), root).X < 32 && selector.ActualHeight > 0,
+                language.Code + " language is visible in the sidebar without scrolling");
             window.Close();
         }
         Check(Application.Current.Resources.MergedDictionaries.Contains(styles), "language switching preserves unrelated styles");

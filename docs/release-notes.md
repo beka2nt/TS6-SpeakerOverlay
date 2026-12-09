@@ -1,3 +1,18 @@
+## v1.8.1
+
+### 中文
+
+- 设置入口移到左侧，提供带独立图标的「悬浮窗」「连接」「通知」「应用」「关于」。
+- 悬浮窗首屏集中显示常用外观、缩放、快速定位和实时预览。连接页直接显示端口设置与重新检测。
+- 「关于」集中显示版本、更新检查和下载。语言下拉框为七种语言显示对应国旗及原生名称。
+
+### English
+
+- Settings have five sidebar sections with distinct icons. Common overlay controls and live preview are on the first page. Port controls and re-detection are visible on the Connection page.
+- About contains version and update controls. The sidebar language selector displays flags alongside all seven native language names.
+
+983 项离线回归通过。 / 983 offline regression checks passed.
+
 ## v1.8.0 — 悬浮窗动效与交互升级、设置预览重制与底层稳定性加固 / Visual polish, HUD layout & stability overhaul
 
 ### 中文

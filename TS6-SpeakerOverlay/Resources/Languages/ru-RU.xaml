@@ -21,7 +21,7 @@
     <s:String x:Key="Lang_Notify_ServerLeft">{0} покинул сервер</s:String>
     <s:String x:Key="Lang_Notify_ChannelJoined">{0} вошёл в ваш канал</s:String>
     <s:String x:Key="Lang_Notify_ChannelLeft">{0} вышел из вашего канала</s:String>
-    <s:String x:Key="Lang_ShowOnlyTalking">Режим говорящих как в Discord</s:String>
+    <s:String x:Key="Lang_ShowOnlyTalking">Показывать только говорящих</s:String>
     <s:String x:Key="Lang_ShowOnlyTalking_Description">Скрыт в тишине и показывает только активных говорящих.</s:String>
     <s:String x:Key="Lang_AutoStart">Показывать при входе в Windows</s:String>
     <s:String x:Key="Lang_AutoStart_Description">Показывать сразу после входа. При включении обоих параметров приоритет у ожидания TeamSpeak.</s:String>
@@ -108,11 +108,11 @@
     <s:String x:Key="Lang_Position_BottomLeft">Снизу слева</s:String>
     <s:String x:Key="Lang_Position_BottomCenter">Снизу по центру</s:String>
     <s:String x:Key="Lang_Position_BottomRight">Снизу справа</s:String>
-    <s:String x:Key="Lang_Settings_Display">Внешний вид</s:String>
+    <s:String x:Key="Lang_Settings_Display">Оверлей</s:String>
     <s:String x:Key="Lang_Settings_Position">Расположение</s:String>
     <s:String x:Key="Lang_Settings_Notifications">Уведомления</s:String>
     <s:String x:Key="Lang_Settings_Connection">Подключение</s:String>
-    <s:String x:Key="Lang_Settings_Application">Приложение и логи</s:String>
+    <s:String x:Key="Lang_Settings_Application">Приложение</s:String>
     <s:String x:Key="Lang_Settings_NotificationsDescription">Выберите уведомления о входе и выходе на сервере и в текущем канале.</s:String>
     <s:String x:Key="Lang_Settings_ApplicationDescription">Настройте запуск, обновления и журналы работы.</s:String>
     <s:String x:Key="Lang_Settings_Startup">Запуск приложения</s:String>
@@ -158,4 +158,8 @@
     <s:String x:Key="Lang_Hotkeys_Conflict">Не удалось зарегистрировать клавиши — возможно, они заняты другим приложением.</s:String>
     <s:String x:Key="Lang_LogViewer_Search">Поиск по журналу…</s:String>
     <s:String x:Key="Lang_LogViewer_Copied">Скопировано</s:String>
+    <s:String x:Key="Lang_Settings_About">О программе</s:String>
+    <s:String x:Key="Lang_Settings_Advanced">Дополнительные настройки</s:String>
+    <s:String x:Key="Lang_Settings_Reconnect">Переподключиться</s:String>
+    <s:String x:Key="Lang_Settings_RefreshRoster">Обновить список</s:String>
 </ResourceDictionary>

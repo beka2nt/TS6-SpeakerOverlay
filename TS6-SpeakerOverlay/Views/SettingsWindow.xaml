@@ -13,12 +13,14 @@
         WindowStartupLocation="CenterScreen"
         FontFamily="{DynamicResource UtilityFont}"
         FontSize="13"
+        UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="../Resources/Styles/UtilityWindowTheme.xaml"/>
+                <ResourceDictionary Source="../Resources/Styles/LanguageFlags.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         <helpers:PresetSelectionConverter x:Key="PresetSelectionConverter"/>
         <helpers:ColorMatchConverter x:Key="ColorMatchConverter"/>
@@ -177,6 +179,54 @@
             </Setter>
         </Style>
 
+        <DataTemplate x:Key="LanguageOptionTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="32"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Border Width="24" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Grid>
+                        <Image Stretch="Fill">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Code}" Value="zh-CN">
+                                            <Setter Property="Source" Value="{StaticResource LanguageFlagChina}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="en-US">
+                                            <Setter Property="Source" Value="{StaticResource LanguageFlagUnitedStates}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="ko-KR">
+                                            <Setter Property="Source" Value="{StaticResource LanguageFlagSouthKorea}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="de-DE">
+                                            <Setter Property="Source" Value="{StaticResource LanguageFlagGermany}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="es-ES">
+                                            <Setter Property="Source" Value="{StaticResource LanguageFlagSpain}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="fr-FR">
+                                            <Setter Property="Source" Value="{StaticResource LanguageFlagFrance}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="ru-RU">
+                                            <Setter Property="Source" Value="{StaticResource LanguageFlagRussia}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                        <Border BorderBrush="#260E2B23" BorderThickness="1" IsHitTestVisible="False"/>
+                    </Grid>
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding NativeName}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="LanguageComboBoxItem" TargetType="ComboBoxItem" BasedOn="{StaticResource ModernComboBoxItem}">
+            <Setter Property="AutomationProperties.Name" Value="{Binding NativeName}"/>
+        </Style>
+
         <Style x:Key="ToggleSwitch" TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="FontSize" Value="13"/>
@@ -261,25 +311,108 @@
         </Style>
 
         <BooleanToVisibilityConverter x:Key="BooleanVisibility"/>
+        <Geometry x:Key="OverlayNavIcon">M2,3 H18 V16 H2 Z M2,7 H18 M10,10 V13 M7,11 V12 M13,10.5 V12.5</Geometry>
+        <Geometry x:Key="ConnectionNavIcon">M8,12 L12,8 M6,10 L4,12 A2.8,2.8 0 0 0 8,16 L10,14 M10,6 L12,4 A2.8,2.8 0 0 1 16,8 L14,10</Geometry>
+        <Geometry x:Key="NotificationsNavIcon">M4,14 H16 L14,11 V8 A4,4 0 0 0 6,8 V11 Z M8,17 Q10,19 12,17</Geometry>
+        <Geometry x:Key="ApplicationNavIcon">M3,5 H17 M3,10 H17 M3,15 H17 M7,3 V7 M13,8 V12 M8,13 V17</Geometry>
+
+        <Geometry x:Key="AboutNavIcon">M10,2 A8,8 0 1 1 10,18 A8,8 0 1 1 10,2 Z M10,6.2 V6.5 M10,9 V14</Geometry>
+
+        <Style x:Key="SettingsPageTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="FontSize" Value="24"/>
+        </Style>
+        <SolidColorBrush x:Key="SettingsTintBrush" Color="#F4F7F5"/>
+        <SolidColorBrush x:Key="SettingsDividerBrush" Color="#E8EEEB"/>
+
         <Style x:Key="CategoryButton" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="CategoryShell" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="8,0">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        <Border x:Name="CategoryShell" Background="Transparent" BorderBrush="Transparent"
+                                BorderThickness="1" CornerRadius="8">
+                            <Grid>
+                                <Border x:Name="SelectionMark" Width="3" Height="18" CornerRadius="1.5"
+                                        Background="{StaticResource AccentBrush}" HorizontalAlignment="Left"
+                                        VerticalAlignment="Center" Margin="3,0,0,0" Visibility="Collapsed"/>
+                                <Grid Margin="11,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Stroke="{TemplateBinding Foreground}" StrokeThickness="1.45"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                    <ContentPresenter Grid.Column="1" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                </Grid>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CategoryShell" Property="Background" Value="#F0F6F5"/></Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="CategoryShell" Property="Background" Value="#E4F1EB"/>
-                                <Setter Property="Foreground" Value="#147D64"/>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CategoryShell" Property="Background" Value="#EAF3F0"/>
                             </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CategoryShell" Property="BorderBrush" Value="#147D64"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CategoryShell" Property="Background" Value="#E5F1EA"/>
+                                <Setter TargetName="SelectionMark" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="#146A55"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="CategoryShell" Property="BorderBrush" Value="#147D64"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SettingsExpander" TargetType="Expander">
+            <Setter Property="Margin" Value="0,18,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <StackPanel>
+                            <ToggleButton x:Name="SectionToggle" Content="{TemplateBinding Header}" Foreground="{StaticResource TextBrush}"
+                                          FontWeight="SemiBold" HorizontalContentAlignment="Left"
+                                          IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="HeaderPlate" Background="Transparent" BorderBrush="{StaticResource SettingsDividerBrush}"
+                                                BorderThickness="0,1,0,0" CornerRadius="6" Padding="12,12">
+                                            <DockPanel>
+                                                <Path x:Name="Chevron" DockPanel.Dock="Right" Margin="12,0,0,0"
+                                                      Data="M0,0 L4,4 L8,0" Stroke="{TemplateBinding Foreground}"
+                                                      StrokeThickness="1.5" VerticalAlignment="Center"/>
+                                                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Chevron" Property="Data" Value="M0,4 L4,0 L8,4"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="HeaderPlate" Property="Background" Value="#E5F1EC"/>
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="HeaderPlate" Property="BorderBrush" Value="#147D64"/>
+                                                <Setter TargetName="HeaderPlate" Property="BorderThickness" Value="1"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="ExpandedContent" Visibility="Collapsed" Margin="0,16,0,0"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="ExpandedContent" Property="Visibility" Value="Visible"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -288,139 +421,91 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Border Background="#F6F8F7" BorderBrush="#B8CBC3" BorderThickness="1" CornerRadius="18">
+    <Border Background="#FFFFFF" BorderBrush="#CBD6D1" BorderThickness="1" CornerRadius="18">
         <Grid ClipToBounds="True">
             <Grid.RowDefinitions>
-                <RowDefinition Height="64"/>
                 <RowDefinition Height="56"/>
-                <RowDefinition Height="48"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="56"/>
+                <RowDefinition Height="52"/>
             </Grid.RowDefinitions>
 
             <Border Grid.Row="0" Background="{StaticResource SurfaceRaisedBrush}" CornerRadius="18,18,0,0"
-                    BorderBrush="#DDE5E1" BorderThickness="0,0,0,1" MouseDown="TitleBar_MouseDown">
-                <Grid Margin="32,0,24,0">
+                    BorderBrush="{StaticResource SettingsDividerBrush}" BorderThickness="0,0,0,1" MouseDown="TitleBar_MouseDown">
+                <Grid Margin="22,0,18,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="42"/>
+                        <ColumnDefinition Width="46"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="44"/>
                     </Grid.ColumnDefinitions>
-                    <Border Width="38" Height="38" Background="#E4F1EB" CornerRadius="11" HorizontalAlignment="Left">
+                    <Border Width="34" Height="34" Background="#E9F3ED" CornerRadius="9" HorizontalAlignment="Left">
                         <Grid Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Rectangle Width="3" Height="8" RadiusX="1.5" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                             <Rectangle Width="3" Height="16" RadiusX="1.5" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
                             <Rectangle Width="3" Height="11" RadiusX="1.5" Fill="{StaticResource VoiceBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,0,0">
-                        <TextBlock Text="{DynamicResource Lang_Settings_Title}" FontFamily="Segoe UI Variable Display, Microsoft YaHei UI, Segoe UI" FontSize="20" FontWeight="SemiBold"/>
-                        <TextBlock Text="{DynamicResource Lang_Settings_Subtitle}" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,4,0,0"/>
-                    </StackPanel>
-                    <Border Grid.Column="2" Background="#E5F0F0" CornerRadius="12" Padding="10,5" VerticalAlignment="Center" Margin="0,0,10,0">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="ConnectionDot" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0">
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <Setter Property="Fill" Value="#83979B"/>
-                                        <Style.Triggers><DataTrigger Binding="{Binding IsConnected}" Value="True"><Setter Property="Fill" Value="{StaticResource VoiceBrush}"/></DataTrigger></Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                            <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                        <Setter Property="Text" Value="{DynamicResource Lang_Status_Waiting}"/>
-                                        <Style.Triggers><DataTrigger Binding="{Binding IsConnected}" Value="True"><Setter Property="Text" Value="{DynamicResource Lang_Status_Connected}"/></DataTrigger></Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </StackPanel>
-                    </Border>
-                    <Button Grid.Column="3" Content="×" Style="{StaticResource CloseButton}"
+                    <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Settings_Title}"
+                               FontFamily="Segoe UI Variable Display, Microsoft YaHei UI, Segoe UI"
+                               FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button Grid.Column="2" Content="×" Style="{StaticResource CloseButton}"
                             Click="BtnClose_Click" ToolTip="{DynamicResource Lang_Close}" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1" Background="#F1F5F3" BorderBrush="#DDE5E1" BorderThickness="0,0,0,1">
-                <Grid Margin="32,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="220"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
-                        <Viewbox Width="20" Height="20" Margin="0,0,10,0">
-                            <Canvas Width="24" Height="24">
-                                <Ellipse Width="20" Height="20" Canvas.Left="2" Canvas.Top="2" Stroke="#238D75" StrokeThickness="1.5"/>
-                                <Ellipse Width="8" Height="20" Canvas.Left="8" Canvas.Top="2" Stroke="#238D75" StrokeThickness="1.5"/>
-                                <Path Data="M2,12 H22 M4,6.5 H20 M4,17.5 H20" Stroke="#238D75" StrokeThickness="1.3"/>
-                            </Canvas>
-                        </Viewbox>
-                        <TextBlock Text="Language / 语言" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <ComboBox x:Name="LanguageSelector" Grid.Column="1" Style="{StaticResource ModernComboBox}"
-                              VerticalAlignment="Center" ItemsSource="{x:Static helpers:LanguageHelper.SupportedLanguages}"
-                              DisplayMemberPath="NativeName" SelectedValuePath="Code"
-                              SelectedValue="{Binding Config.Language, Mode=TwoWay}"
-                              AutomationProperties.Name="Language / 语言 / 한국어 / Deutsch / Español / Français / Русский"
-                              SelectionChanged="LanguageComboBox_SelectionChanged"/>
-                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0">
-                        <TextBlock Text="{Binding CurrentVersion, StringFormat=v{0}}" FontSize="12" HorizontalAlignment="Right"
-                                   Foreground="{StaticResource MutedBrush}"/>
-                        <TextBlock Text="{Binding UpdateStatusText}" FontSize="12" MaxWidth="240" TextTrimming="CharacterEllipsis"
-                                   ToolTip="{Binding UpdateStatusText}" Foreground="#147D64" Margin="0,4,0,0"/>
-                    </StackPanel>
-                    <Button Grid.Column="3" ToolTip="{Binding UpdateStatusText}" VerticalAlignment="Center">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource QuietButton}">
-                                <Setter Property="Content" Value="{DynamicResource Lang_Update_Check}"/>
-                                <Setter Property="Command" Value="{Binding CheckForUpdatesCommand}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsUpdateAvailable}" Value="True">
-                                        <Setter Property="Content" Value="{DynamicResource Lang_Update_Download}"/>
-                                        <Setter Property="Command" Value="{Binding OpenUpdateCommand}"/>
-                                        <Setter Property="Background" Value="#E4F1EB"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                </Grid>
-            </Border>
 
-            <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#DDE5E1" BorderThickness="0,0,0,1">
-                <UniformGrid Rows="1" Margin="20,7">
-                    <RadioButton x:Name="NavDisplay" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}" IsChecked="True" Content="{DynamicResource Lang_Settings_Display}" AutomationProperties.Name="{DynamicResource Lang_Settings_Display}"/>
-                    <RadioButton x:Name="NavPosition" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}" Content="{DynamicResource Lang_Settings_Position}" AutomationProperties.Name="{DynamicResource Lang_Settings_Position}"/>
-                    <RadioButton x:Name="NavNotifications" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}" Content="{DynamicResource Lang_Settings_Notifications}" AutomationProperties.Name="{DynamicResource Lang_Settings_Notifications}"/>
-                    <RadioButton x:Name="NavConnection" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}" Content="{DynamicResource Lang_Settings_Connection}" AutomationProperties.Name="{DynamicResource Lang_Settings_Connection}"/>
-                    <RadioButton x:Name="NavApplication" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}" Content="{DynamicResource Lang_Settings_Application}" AutomationProperties.Name="{DynamicResource Lang_Settings_Application}"/>
-                </UniformGrid>
-            </Border>
-            <Grid Grid.Row="3">
+            <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="176"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="1"/>
-                    <ColumnDefinition Width="280"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <ScrollViewer x:Name="SettingsScroller" Grid.Column="0" Background="#FFFFFF"
+                <Border Background="{StaticResource SettingsTintBrush}">
+                    <DockPanel Margin="12,20,12,16">
+                        <StackPanel DockPanel.Dock="Bottom">
+                            <TextBlock Text="Language / 语言" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{StaticResource MutedBrush}" Margin="4,0,0,6"/>
+                            <ComboBox x:Name="LanguageSelector" Style="{StaticResource ModernComboBox}"
+                                      ItemsSource="{x:Static helpers:LanguageHelper.SupportedLanguages}"
+                                      ItemTemplate="{StaticResource LanguageOptionTemplate}"
+                                      ItemContainerStyle="{StaticResource LanguageComboBoxItem}"
+                                      TextSearch.TextPath="NativeName" SelectedValuePath="Code"
+                                      SelectedValue="{Binding Config.Language, Mode=TwoWay}"
+                                      AutomationProperties.Name="Language / 语言 / 한국어 / Deutsch / Español / Français / Русский"
+                                      SelectionChanged="LanguageComboBox_SelectionChanged"/>
+                            <TextBlock Text="{Binding CurrentVersion, StringFormat=v{0}}" FontSize="11"
+                                       Foreground="{StaticResource MutedBrush}" Margin="4,9,0,0"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <RadioButton x:Name="NavDisplay" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}"
+                                         Content="{DynamicResource Lang_Settings_Display}" Tag="{StaticResource OverlayNavIcon}"
+                                         AutomationProperties.Name="{DynamicResource Lang_Settings_Display}" IsChecked="True"/>
+                            <RadioButton x:Name="NavConnection" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}"
+                                         Content="{DynamicResource Lang_Settings_Connection}" Tag="{StaticResource ConnectionNavIcon}"
+                                         AutomationProperties.Name="{DynamicResource Lang_Settings_Connection}"/>
+                            <RadioButton x:Name="NavNotifications" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}"
+                                         Content="{DynamicResource Lang_Settings_Notifications}" Tag="{StaticResource NotificationsNavIcon}"
+                                         AutomationProperties.Name="{DynamicResource Lang_Settings_Notifications}"/>
+                            <RadioButton x:Name="NavApplication" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}"
+                                         Content="{DynamicResource Lang_Settings_Application}" Tag="{StaticResource ApplicationNavIcon}"
+                                         AutomationProperties.Name="{DynamicResource Lang_Settings_Application}"/>
+                            <RadioButton x:Name="NavAbout" GroupName="SettingsCategories" Style="{StaticResource CategoryButton}"
+                                         Content="{DynamicResource Lang_Settings_About}" Tag="{StaticResource AboutNavIcon}"
+                                         AutomationProperties.Name="{DynamicResource Lang_Settings_About}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <ScrollViewer x:Name="SettingsScroller" Grid.Column="1" Background="#FFFFFF"
                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                     Visibility="{Binding IsChecked, ElementName=NavDisplay, Converter={StaticResource BooleanVisibility}}">
-                    <StackPanel x:Name="DisplaySettings" Margin="32,24,32,24">
-                        <TextBlock Text="{DynamicResource Lang_Appearance}" Style="{StaticResource SectionTitle}"/>
-                        <TextBlock Text="{DynamicResource Lang_Appearance_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,16"/>
+                    <StackPanel x:Name="DisplaySettings" Margin="28,26,24,24">
+                        <TextBlock Text="{DynamicResource Lang_Settings_Display}" Style="{StaticResource SettingsPageTitle}" Margin="0,0,0,20"/>
                         <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition/>
                                 <ColumnDefinition Width="225"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
-                                <TextBlock Text="{DynamicResource Lang_AvatarMode}" Style="{StaticResource SettingLabel}"/>
-                                <TextBlock Text="{DynamicResource Lang_AvatarMode_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,0"/>
-                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Lang_AvatarMode}" Style="{StaticResource SettingLabel}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
                             <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBox}"
                                 SelectedValuePath="Tag" SelectedValue="{Binding Config.AvatarDisplayMode, Mode=TwoWay}">
                                 <ComboBoxItem Content="{DynamicResource Lang_Mode_Avatar}" Tag="{x:Static models:AvatarMode.Avatar}"/>
@@ -429,262 +514,256 @@
                                 <ComboBoxItem Content="{DynamicResource Lang_Mode_None}" Tag="{x:Static models:AvatarMode.None}"/>
                             </ComboBox>
                         </Grid>
-                        <StackPanel Margin="0,0,0,16">
-                            <CheckBox x:Name="HorizontalAvatarOnlyToggle" IsChecked="{Binding Config.HorizontalAvatarOnly, Mode=TwoWay}">
-                                <CheckBox.Style>
-                                    <Style TargetType="CheckBox" BasedOn="{StaticResource ToggleSwitch}">
-                                        <Setter Property="IsEnabled" Value="False"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
-                                                <Setter Property="IsEnabled" Value="True"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </CheckBox.Style>
+                        <StackPanel Margin="0,0,0,12">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <CheckBox x:Name="HorizontalAvatarOnlyToggle" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Config.HorizontalAvatarOnly, Mode=TwoWay}">
                                 <TextBlock Text="{DynamicResource Lang_HorizontalAvatarOnly}" TextWrapping="Wrap" Margin="0,0,10,0"/>
                             </CheckBox>
-                            <TextBlock Text="{DynamicResource Lang_HorizontalAvatarOnly_Description}"
-                                Style="{StaticResource SectionDescription}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                         <StackPanel Margin="0,0,0,16">
                             <CheckBox Style="{StaticResource ToggleSwitch}"
                                 IsChecked="{Binding Config.ShowOnlyTalking, Mode=TwoWay}">
                                 <TextBlock Text="{DynamicResource Lang_ShowOnlyTalking}" TextWrapping="Wrap" Margin="0,0,10,0"/>
                             </CheckBox>
-                            <TextBlock Text="{DynamicResource Lang_ShowOnlyTalking_Description}"
-                                Style="{StaticResource SectionDescription}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
-                        <StackPanel Margin="0,0,0,16">
-                            <CheckBox x:Name="PrioritizeSpeakersToggle" Style="{StaticResource ToggleSwitch}"
-                                IsChecked="{Binding Config.PrioritizeSpeakers, Mode=TwoWay}">
-                                <TextBlock Text="{DynamicResource Lang_PrioritizeSpeakers}" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                            </CheckBox>
-                            <TextBlock Text="{DynamicResource Lang_PrioritizeSpeakers_Description}"
-                                Style="{StaticResource SectionDescription}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,0,16">
+                        <Border Background="{StaticResource SettingsTintBrush}" CornerRadius="12"
+                                Padding="16,14" Margin="0,4,0,0">
                             <Grid>
-                                <TextBlock Text="{DynamicResource Lang_MaxUsers}" Style="{StaticResource SettingLabel}"/>
-                                <TextBlock Text="{Binding MaxVisibleUsersLabel}" Style="{StaticResource ValueLabel}"/>
-                            </Grid>
-                            <TextBlock Text="{DynamicResource Lang_MaxUsers_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,6"/>
-                            <Slider x:Name="MaxVisibleUsersSlider" Style="{StaticResource ThinSlider}" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
-                                    Value="{Binding Config.MaxVisibleUsers, Mode=TwoWay}"/>
-                        </StackPanel>
-                        <Border Height="1" Background="#DDE5E1" Margin="0,0,0,16"/>
-                        <StackPanel Margin="0,0,0,16">
-                            <Grid>
-                                <TextBlock Text="{DynamicResource Lang_TalkingColor}" Style="{StaticResource SettingLabel}"/>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Ellipse Width="12" Height="12" Fill="{Binding Config.TalkingBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                    <TextBlock Text="{Binding Config.TalkingColor}" Style="{StaticResource ValueLabel}"/>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="182"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,20,0" VerticalAlignment="Center">
+                                    <Grid>
+                                        <TextBlock Text="{DynamicResource Lang_Scale}" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Config.UiScale, StringFormat={}{0:P0}}" Style="{StaticResource ValueLabel}"/>
+                                    </Grid>
+                                    <Slider Style="{StaticResource ThinSlider}" Minimum="0.65" Maximum="1.5" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Config.UiScale, Mode=TwoWay}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{DynamicResource Lang_Position_Quick}" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
+                                    <Border Padding="6">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Row="0" Grid.Column="0" Content="↖" Style="{StaticResource PositionPresetButton}"
+                                                Tag="{x:Static models:OverlayPosition.TopLeft}" Command="{Binding MoveOverlayCommand}"
+                                                CommandParameter="{x:Static models:OverlayPosition.TopLeft}" ToolTip="{DynamicResource Lang_Position_TopLeft}"
+                                                AutomationProperties.Name="{DynamicResource Lang_Position_TopLeft}"/>
+                                            <Button Grid.Row="0" Grid.Column="1" Content="↑" Style="{StaticResource PositionPresetButton}"
+                                                Tag="{x:Static models:OverlayPosition.TopCenter}" Command="{Binding MoveOverlayCommand}"
+                                                CommandParameter="{x:Static models:OverlayPosition.TopCenter}" ToolTip="{DynamicResource Lang_Position_TopCenter}"
+                                                AutomationProperties.Name="{DynamicResource Lang_Position_TopCenter}"/>
+                                            <Button Grid.Row="0" Grid.Column="2" Content="↗" Style="{StaticResource PositionPresetButton}"
+                                                Tag="{x:Static models:OverlayPosition.TopRight}" Command="{Binding MoveOverlayCommand}"
+                                                CommandParameter="{x:Static models:OverlayPosition.TopRight}" ToolTip="{DynamicResource Lang_Position_TopRight}"
+                                                AutomationProperties.Name="{DynamicResource Lang_Position_TopRight}"/>
+                                            <Button Grid.Row="1" Grid.Column="0" Content="←" Style="{StaticResource PositionPresetButton}"
+                                                Tag="{x:Static models:OverlayPosition.CenterLeft}" Command="{Binding MoveOverlayCommand}"
+                                                CommandParameter="{x:Static models:OverlayPosition.CenterLeft}" ToolTip="{DynamicResource Lang_Position_CenterLeft}"
+                                                AutomationProperties.Name="{DynamicResource Lang_Position_CenterLeft}"/>
+                                            <Button Grid.Row="1" Grid.Column="2" Content="→" Style="{StaticResource PositionPresetButton}"
+                                                Tag="{x:Static models:OverlayPosition.CenterRight}" Command="{Binding MoveOverlayCommand}"
+                                                CommandParameter="{x:Static models:OverlayPosition.CenterRight}" ToolTip="{DynamicResource Lang_Position_CenterRight}"
+                                                AutomationProperties.Name="{DynamicResource Lang_Position_CenterRight}"/>
+                                            <Button Grid.Row="2" Grid.Column="0" Content="↙" Style="{StaticResource PositionPresetButton}"
+                                                Tag="{x:Static models:OverlayPosition.BottomLeft}" Command="{Binding MoveOverlayCommand}"
+                                                CommandParameter="{x:Static models:OverlayPosition.BottomLeft}" ToolTip="{DynamicResource Lang_Position_BottomLeft}"
+                                                AutomationProperties.Name="{DynamicResource Lang_Position_BottomLeft}"/>
+                                            <Button Grid.Row="2" Grid.Column="1" Content="↓" Style="{StaticResource PositionPresetButton}"
+                                                Tag="{x:Static models:OverlayPosition.BottomCenter}" Command="{Binding MoveOverlayCommand}"
+                                                CommandParameter="{x:Static models:OverlayPosition.BottomCenter}" ToolTip="{DynamicResource Lang_Position_BottomCenter}"
+                                                AutomationProperties.Name="{DynamicResource Lang_Position_BottomCenter}"/>
+                                            <Button Grid.Row="2" Grid.Column="2" Content="↘" Style="{StaticResource PositionPresetButton}"
+                                                Tag="{x:Static models:OverlayPosition.BottomRight}" Command="{Binding MoveOverlayCommand}"
+                                                CommandParameter="{x:Static models:OverlayPosition.BottomRight}" ToolTip="{DynamicResource Lang_Position_BottomRight}"
+                                                AutomationProperties.Name="{DynamicResource Lang_Position_BottomRight}"/>
+                                            <Ellipse Grid.Row="1" Grid.Column="1" Width="6" Height="6" Fill="#A3C2BC" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False"/>
+                                        </Grid>
+                                    </Border>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock Text="{DynamicResource Lang_TalkingColor_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,8"/>
-                            <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource ColorSwatchButton}" Background="#19B889" Tag="#19B889" ToolTip="Mint" Click="TalkingColorPreset_Click"/>
-                                <Button Style="{StaticResource ColorSwatchButton}" Background="#58BEFF" Tag="#58BEFF" ToolTip="Sky" Click="TalkingColorPreset_Click"/>
-                                <Button Style="{StaticResource ColorSwatchButton}" Background="#B49AFF" Tag="#B49AFF" ToolTip="Violet" Click="TalkingColorPreset_Click"/>
-                                <Button Style="{StaticResource ColorSwatchButton}" Background="#FFBF69" Tag="#FFBF69" ToolTip="Amber" Click="TalkingColorPreset_Click"/>
-                                <Button Style="{StaticResource ColorSwatchButton}" Background="#FF85A6" Tag="#FF85A6" ToolTip="Rose" Click="TalkingColorPreset_Click"/>
-                                <Button Style="{StaticResource ColorSwatchButton}" Background="#F0F5FF" Tag="#F0F5FF" ToolTip="Ice" Click="TalkingColorPreset_Click"/>
-                                <Button Content="{DynamicResource Lang_TalkingColor_Custom}" Style="{StaticResource QuietButton}" Height="32" Padding="12,0" Click="TalkingColorCustom_Click"/>
-                            </StackPanel>
-                        </StackPanel>
-                        <Border Height="1" Background="#DDE5E1" Margin="0,0,0,16"/>
-                        <StackPanel Margin="0,0,0,20">
-                            <TextBlock Text="{DynamicResource Lang_NameFont_Title}" Style="{StaticResource SettingLabel}"/>
-                            <TextBlock Text="{DynamicResource Lang_NameFont_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,12"/>
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition Width="96"/></Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="220"/><ColumnDefinition Width="8"/><ColumnDefinition Width="28"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="{DynamicResource Lang_NameFont_Family}" Style="{StaticResource SettingLabel}" VerticalAlignment="Center"/>
-                                    <Grid Grid.Column="2">
-                                        <TextBox x:Name="NameFontSearchInput" Style="{StaticResource TextInput}" Height="28" FontSize="12" Padding="8,0"
-                                                 Text="{Binding NameFontSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                 ToolTip="{DynamicResource Lang_NameFont_Search}" AutomationProperties.Name="{DynamicResource Lang_NameFont_Search}"/>
-                                        <TextBlock Text="{DynamicResource Lang_NameFont_Search}" Margin="8,0" VerticalAlignment="Center"
-                                                   Foreground="{StaticResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" IsHitTestVisible="False">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers><DataTrigger Binding="{Binding NameFontSearch}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </Grid>
-                                    <Button Grid.Column="4" Content="×" Height="28" Command="{Binding ClearNameFontSearchCommand}"
-                                            ToolTip="{DynamicResource Lang_NameFont_ClearSearch}" AutomationProperties.Name="{DynamicResource Lang_NameFont_ClearSearch}">
-                                        <Button.Style>
-                                            <Style TargetType="Button" BasedOn="{StaticResource QuietButton}">
-                                                <Setter Property="Padding" Value="0"/><Setter Property="FontSize" Value="18"/>
-                                                <Style.Triggers><DataTrigger Binding="{Binding NameFontSearch}" Value=""><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                    </Button>
-                                </Grid>
-                                <TextBlock Grid.Column="2" Text="{DynamicResource Lang_FontSize}" Style="{StaticResource SettingLabel}" VerticalAlignment="Center" Margin="0,0,0,8"/>
-                                <ComboBox x:Name="NameFontSelector" Grid.Row="1" Style="{StaticResource ModernComboBox}"
-                                          Height="36" ItemsSource="{Binding NameFonts}" SelectedValuePath="FamilyName"
-                                          SelectedValue="{Binding Config.NameFontFamily, Mode=TwoWay}" IsTextSearchEnabled="True"
-                                          TextSearch.TextPath="DisplayName"
-                                          AutomationProperties.Name="{DynamicResource Lang_NameFont_Family}">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Grid.Column="1" Text="Aa 示" FontFamily="{Binding FamilyName}" Foreground="{StaticResource MutedBrush}"
-                                                           FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <TextBox x:Name="NameFontSizeInput" Grid.Row="1" Grid.Column="2" Style="{StaticResource TextInput}"
-                                         ToolTip="{DynamicResource Lang_NameFont_Range}" AutomationProperties.Name="{DynamicResource Lang_FontSize}">
-                                    <TextBox.Text>
-                                        <Binding Path="Config.FontSize" Mode="TwoWay" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" StringFormat="{}{0:0.#}">
-                                            <Binding.ValidationRules><helpers:NameFontSizeValidationRule/></Binding.ValidationRules>
-                                        </Binding>
-                                    </TextBox.Text>
-                                </TextBox>
-                            </Grid>
-                            <TextBlock Text="{DynamicResource Lang_NameFont_NoMatches}" Style="{StaticResource SectionDescription}" Margin="0,8,0,0"
-                                       Visibility="{Binding HasNoNameFontMatches, Converter={StaticResource BooleanVisibility}}"/>
-                            <Slider Style="{StaticResource ThinSlider}" Minimum="10" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True"
-                                    Value="{Binding Config.FontSize, Mode=TwoWay}" Margin="0,8,0,0"/>
-                        </StackPanel>
-                        <StackPanel>
-                            <Grid>
-                                <TextBlock Text="{DynamicResource Lang_AvatarSize}" Style="{StaticResource SettingLabel}"/>
-                                <TextBlock Text="{Binding Config.AvatarSize, StringFormat={}{0:0} px}" Style="{StaticResource ValueLabel}"/>
-                            </Grid>
-                            <Slider Style="{StaticResource ThinSlider}" Minimum="14" Maximum="38" TickFrequency="1" IsSnapToTickEnabled="True"
-                                    Value="{Binding Config.AvatarSize, Mode=TwoWay}" Margin="0,8,0,0"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,20,0,0">
-                            <Grid>
-                                <TextBlock Text="{DynamicResource Lang_Opacity}" Style="{StaticResource SettingLabel}"/>
-                                <TextBlock Text="{Binding Config.BackgroundOpacity, StringFormat={}{0:P0}}" Style="{StaticResource ValueLabel}"/>
-                            </Grid>
-                            <Slider Style="{StaticResource ThinSlider}" Minimum="0.15" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Config.BackgroundOpacity, Mode=TwoWay}" Margin="0,8,0,0"/>
-                        </StackPanel>
-                    </StackPanel>
-                </ScrollViewer>
-                <ScrollViewer x:Name="PositionScroller" Grid.Column="0" Background="#FFFFFF"
-                    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                    Visibility="{Binding IsChecked, ElementName=NavPosition, Converter={StaticResource BooleanVisibility}}">
-                    <StackPanel x:Name="PositionSettings" Margin="32,24,32,24">
-                        <TextBlock Text="{DynamicResource Lang_Position_Title}" Style="{StaticResource SectionTitle}"/>
-                        <TextBlock Text="{DynamicResource Lang_Position_Description}" Style="{StaticResource SectionDescription}" Margin="0,5,0,18"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="24"/>
-                                <ColumnDefinition Width="182"/>
-                            </Grid.ColumnDefinitions>
+                        </Border>
+                        <Expander x:Name="AdvancedOverlaySettings" Style="{StaticResource SettingsExpander}"
+                                  Header="{DynamicResource Lang_Settings_Advanced}">
                             <StackPanel>
-                                <TextBlock Text="{DynamicResource Lang_Position_Alignment}" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
-                                <ComboBox Style="{StaticResource ModernComboBox}" SelectedValuePath="Tag" SelectedValue="{Binding Config.UserListAlignment, Mode=TwoWay}">
-                                    <ComboBoxItem Content="{DynamicResource Lang_Position_Top}" Tag="{x:Static VerticalAlignment.Top}"/>
-                                    <ComboBoxItem Content="{DynamicResource Lang_Position_Center}" Tag="{x:Static VerticalAlignment.Center}"/>
-                                    <ComboBoxItem Content="{DynamicResource Lang_Position_Bottom}" Tag="{x:Static VerticalAlignment.Bottom}"/>
-                                </ComboBox>
-                                <Grid Margin="0,17,0,0">
-                                    <TextBlock Text="{DynamicResource Lang_Position_Gap}" Style="{StaticResource SettingLabel}"/>
-                                    <TextBlock Text="{Binding Config.ScreenEdgeGap, StringFormat={}{0:0} px}" Style="{StaticResource ValueLabel}"/>
-                                </Grid>
-                                <Slider Style="{StaticResource ThinSlider}" Minimum="0" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True"
-                                    Value="{Binding Config.ScreenEdgeGap, Mode=TwoWay}" Margin="0,7,0,12"/>
-                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Config.SnapToScreenEdges, Mode=TwoWay}">
-                                    <TextBlock Text="{DynamicResource Lang_Position_Snap}" TextWrapping="Wrap"/>
-                                </CheckBox>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{DynamicResource Lang_Position_Quick}" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
-                                <Border BorderBrush="#C6DCDD" BorderThickness="1" CornerRadius="10" Padding="6" Background="#F6F8F7">
+                                <StackPanel Margin="0,0,0,16">
+                                    <CheckBox x:Name="PrioritizeSpeakersToggle" Style="{StaticResource ToggleSwitch}"
+                                        IsChecked="{Binding Config.PrioritizeSpeakers, Mode=TwoWay}">
+                                        <TextBlock Text="{DynamicResource Lang_PrioritizeSpeakers}" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                                    </CheckBox>
+                                    <TextBlock Text="{DynamicResource Lang_PrioritizeSpeakers_Description}"
+                                        Style="{StaticResource SectionDescription}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,16">
                                     <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition/>
-                                            <RowDefinition/>
-                                            <RowDefinition/>
-                                        </Grid.RowDefinitions>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition/>
-                                            <ColumnDefinition/>
-                                            <ColumnDefinition/>
-                                        </Grid.ColumnDefinitions>
-                                        <Button Grid.Row="0" Grid.Column="0" Content="↖" Style="{StaticResource PositionPresetButton}"
-                                            Tag="{x:Static models:OverlayPosition.TopLeft}" Command="{Binding MoveOverlayCommand}"
-                                            CommandParameter="{x:Static models:OverlayPosition.TopLeft}" ToolTip="{DynamicResource Lang_Position_TopLeft}"
-                                            AutomationProperties.Name="{DynamicResource Lang_Position_TopLeft}"/>
-                                        <Button Grid.Row="0" Grid.Column="1" Content="↑" Style="{StaticResource PositionPresetButton}"
-                                            Tag="{x:Static models:OverlayPosition.TopCenter}" Command="{Binding MoveOverlayCommand}"
-                                            CommandParameter="{x:Static models:OverlayPosition.TopCenter}" ToolTip="{DynamicResource Lang_Position_TopCenter}"
-                                            AutomationProperties.Name="{DynamicResource Lang_Position_TopCenter}"/>
-                                        <Button Grid.Row="0" Grid.Column="2" Content="↗" Style="{StaticResource PositionPresetButton}"
-                                            Tag="{x:Static models:OverlayPosition.TopRight}" Command="{Binding MoveOverlayCommand}"
-                                            CommandParameter="{x:Static models:OverlayPosition.TopRight}" ToolTip="{DynamicResource Lang_Position_TopRight}"
-                                            AutomationProperties.Name="{DynamicResource Lang_Position_TopRight}"/>
-                                        <Button Grid.Row="1" Grid.Column="0" Content="←" Style="{StaticResource PositionPresetButton}"
-                                            Tag="{x:Static models:OverlayPosition.CenterLeft}" Command="{Binding MoveOverlayCommand}"
-                                            CommandParameter="{x:Static models:OverlayPosition.CenterLeft}" ToolTip="{DynamicResource Lang_Position_CenterLeft}"
-                                            AutomationProperties.Name="{DynamicResource Lang_Position_CenterLeft}"/>
-                                        <Button Grid.Row="1" Grid.Column="2" Content="→" Style="{StaticResource PositionPresetButton}"
-                                            Tag="{x:Static models:OverlayPosition.CenterRight}" Command="{Binding MoveOverlayCommand}"
-                                            CommandParameter="{x:Static models:OverlayPosition.CenterRight}" ToolTip="{DynamicResource Lang_Position_CenterRight}"
-                                            AutomationProperties.Name="{DynamicResource Lang_Position_CenterRight}"/>
-                                        <Button Grid.Row="2" Grid.Column="0" Content="↙" Style="{StaticResource PositionPresetButton}"
-                                            Tag="{x:Static models:OverlayPosition.BottomLeft}" Command="{Binding MoveOverlayCommand}"
-                                            CommandParameter="{x:Static models:OverlayPosition.BottomLeft}" ToolTip="{DynamicResource Lang_Position_BottomLeft}"
-                                            AutomationProperties.Name="{DynamicResource Lang_Position_BottomLeft}"/>
-                                        <Button Grid.Row="2" Grid.Column="1" Content="↓" Style="{StaticResource PositionPresetButton}"
-                                            Tag="{x:Static models:OverlayPosition.BottomCenter}" Command="{Binding MoveOverlayCommand}"
-                                            CommandParameter="{x:Static models:OverlayPosition.BottomCenter}" ToolTip="{DynamicResource Lang_Position_BottomCenter}"
-                                            AutomationProperties.Name="{DynamicResource Lang_Position_BottomCenter}"/>
-                                        <Button Grid.Row="2" Grid.Column="2" Content="↘" Style="{StaticResource PositionPresetButton}"
-                                            Tag="{x:Static models:OverlayPosition.BottomRight}" Command="{Binding MoveOverlayCommand}"
-                                            CommandParameter="{x:Static models:OverlayPosition.BottomRight}" ToolTip="{DynamicResource Lang_Position_BottomRight}"
-                                            AutomationProperties.Name="{DynamicResource Lang_Position_BottomRight}"/>
-                                        <Ellipse Grid.Row="1" Grid.Column="1" Width="6" Height="6" Fill="#A3C2BC" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False"/>
+                                        <TextBlock Text="{DynamicResource Lang_MaxUsers}" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding MaxVisibleUsersLabel}" Style="{StaticResource ValueLabel}"/>
                                     </Grid>
-                                </Border>
-                                <TextBlock Text="{DynamicResource Lang_Position_Screen}" Style="{StaticResource SectionDescription}" FontSize="12" Margin="0,8,0,0"/>
+                                    <TextBlock Text="{DynamicResource Lang_MaxUsers_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,6"/>
+                                    <Slider x:Name="MaxVisibleUsersSlider" Style="{StaticResource ThinSlider}" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding Config.MaxVisibleUsers, Mode=TwoWay}"/>
+                                </StackPanel>
+                                <Border Height="1" Background="#DDE5E1" Margin="0,0,0,16"/>
+                                <StackPanel Margin="0,0,0,16">
+                                    <Grid>
+                                        <TextBlock Text="{DynamicResource Lang_TalkingColor}" Style="{StaticResource SettingLabel}"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Ellipse Width="12" Height="12" Fill="{Binding Config.TalkingBrush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                            <TextBlock Text="{Binding Config.TalkingColor}" Style="{StaticResource ValueLabel}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{DynamicResource Lang_TalkingColor_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,8"/>
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource ColorSwatchButton}" Background="#19B889" Tag="#19B889" ToolTip="Mint" Click="TalkingColorPreset_Click"/>
+                                        <Button Style="{StaticResource ColorSwatchButton}" Background="#58BEFF" Tag="#58BEFF" ToolTip="Sky" Click="TalkingColorPreset_Click"/>
+                                        <Button Style="{StaticResource ColorSwatchButton}" Background="#B49AFF" Tag="#B49AFF" ToolTip="Violet" Click="TalkingColorPreset_Click"/>
+                                        <Button Style="{StaticResource ColorSwatchButton}" Background="#FFBF69" Tag="#FFBF69" ToolTip="Amber" Click="TalkingColorPreset_Click"/>
+                                        <Button Style="{StaticResource ColorSwatchButton}" Background="#FF85A6" Tag="#FF85A6" ToolTip="Rose" Click="TalkingColorPreset_Click"/>
+                                        <Button Style="{StaticResource ColorSwatchButton}" Background="#F0F5FF" Tag="#F0F5FF" ToolTip="Ice" Click="TalkingColorPreset_Click"/>
+                                        <Button Content="{DynamicResource Lang_TalkingColor_Custom}" Style="{StaticResource QuietButton}" Height="32" Padding="12,0" Click="TalkingColorCustom_Click"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                                <Border Height="1" Background="#DDE5E1" Margin="0,0,0,16"/>
+                                <StackPanel Margin="0,0,0,20">
+                                    <TextBlock Text="{DynamicResource Lang_NameFont_Title}" Style="{StaticResource SettingLabel}"/>
+                                    <TextBlock Text="{DynamicResource Lang_NameFont_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,12"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition Width="96"/></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="220"/><ColumnDefinition Width="8"/><ColumnDefinition Width="28"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{DynamicResource Lang_NameFont_Family}" Style="{StaticResource SettingLabel}" VerticalAlignment="Center"/>
+                                            <Grid Grid.Column="2">
+                                                <TextBox x:Name="NameFontSearchInput" Style="{StaticResource TextInput}" Height="28" FontSize="12" Padding="8,0"
+                                                         Text="{Binding NameFontSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                         ToolTip="{DynamicResource Lang_NameFont_Search}" AutomationProperties.Name="{DynamicResource Lang_NameFont_Search}"/>
+                                                <TextBlock Text="{DynamicResource Lang_NameFont_Search}" Margin="8,0" VerticalAlignment="Center"
+                                                           Foreground="{StaticResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" IsHitTestVisible="False">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers><DataTrigger Binding="{Binding NameFontSearch}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
+                                            <Button Grid.Column="4" Content="×" Height="28" Command="{Binding ClearNameFontSearchCommand}"
+                                                    ToolTip="{DynamicResource Lang_NameFont_ClearSearch}" AutomationProperties.Name="{DynamicResource Lang_NameFont_ClearSearch}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource QuietButton}">
+                                                        <Setter Property="Padding" Value="0"/><Setter Property="FontSize" Value="18"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding NameFontSearch}" Value=""><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </Grid>
+                                        <TextBlock Grid.Column="2" Text="{DynamicResource Lang_FontSize}" Style="{StaticResource SettingLabel}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                                        <ComboBox x:Name="NameFontSelector" Grid.Row="1" Style="{StaticResource ModernComboBox}"
+                                                  Height="36" ItemsSource="{Binding NameFonts}" SelectedValuePath="FamilyName"
+                                                  SelectedValue="{Binding Config.NameFontFamily, Mode=TwoWay}" IsTextSearchEnabled="True"
+                                                  TextSearch.TextPath="DisplayName"
+                                                  AutomationProperties.Name="{DynamicResource Lang_NameFont_Family}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Grid.Column="1" Text="Aa 示" FontFamily="{Binding FamilyName}" Foreground="{StaticResource MutedBrush}"
+                                                                   FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBox x:Name="NameFontSizeInput" Grid.Row="1" Grid.Column="2" Style="{StaticResource TextInput}"
+                                                 ToolTip="{DynamicResource Lang_NameFont_Range}" AutomationProperties.Name="{DynamicResource Lang_FontSize}">
+                                            <TextBox.Text>
+                                                <Binding Path="Config.FontSize" Mode="TwoWay" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" StringFormat="{}{0:0.#}">
+                                                    <Binding.ValidationRules><helpers:NameFontSizeValidationRule/></Binding.ValidationRules>
+                                                </Binding>
+                                            </TextBox.Text>
+                                        </TextBox>
+                                    </Grid>
+                                    <TextBlock Text="{DynamicResource Lang_NameFont_NoMatches}" Style="{StaticResource SectionDescription}" Margin="0,8,0,0"
+                                               Visibility="{Binding HasNoNameFontMatches, Converter={StaticResource BooleanVisibility}}"/>
+                                    <Slider Style="{StaticResource ThinSlider}" Minimum="10" Maximum="36" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding Config.FontSize, Mode=TwoWay}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="{DynamicResource Lang_AvatarSize}" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Config.AvatarSize, StringFormat={}{0:0} px}" Style="{StaticResource ValueLabel}"/>
+                                    </Grid>
+                                    <Slider Style="{StaticResource ThinSlider}" Minimum="14" Maximum="38" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            Value="{Binding Config.AvatarSize, Mode=TwoWay}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,20,0,0">
+                                    <Grid>
+                                        <TextBlock Text="{DynamicResource Lang_Opacity}" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Config.BackgroundOpacity, StringFormat={}{0:P0}}" Style="{StaticResource ValueLabel}"/>
+                                    </Grid>
+                                    <Slider Style="{StaticResource ThinSlider}" Minimum="0.15" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Config.BackgroundOpacity, Mode=TwoWay}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                                <Border Height="1" Background="#DDE5E1" Margin="0,18,0,16"/>
+                                <StackPanel Margin="0,0,0,16">
+                                    <TextBlock Text="{DynamicResource Lang_Position_Alignment}" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
+                                    <ComboBox Style="{StaticResource ModernComboBox}" SelectedValuePath="Tag" SelectedValue="{Binding Config.UserListAlignment, Mode=TwoWay}">
+                                        <ComboBoxItem Content="{DynamicResource Lang_Position_Top}" Tag="{x:Static VerticalAlignment.Top}"/>
+                                        <ComboBoxItem Content="{DynamicResource Lang_Position_Center}" Tag="{x:Static VerticalAlignment.Center}"/>
+                                        <ComboBoxItem Content="{DynamicResource Lang_Position_Bottom}" Tag="{x:Static VerticalAlignment.Bottom}"/>
+                                    </ComboBox>
+                                    <Grid Margin="0,17,0,0">
+                                        <TextBlock Text="{DynamicResource Lang_Position_Gap}" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Config.ScreenEdgeGap, StringFormat={}{0:0} px}" Style="{StaticResource ValueLabel}"/>
+                                    </Grid>
+                                    <Slider Style="{StaticResource ThinSlider}" Minimum="0" Maximum="80" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        Value="{Binding Config.ScreenEdgeGap, Mode=TwoWay}" Margin="0,7,0,12"/>
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Config.SnapToScreenEdges, Mode=TwoWay}">
+                                        <TextBlock Text="{DynamicResource Lang_Position_Snap}" TextWrapping="Wrap"/>
+                                    </CheckBox>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="{DynamicResource Lang_Spacing}" Style="{StaticResource SettingLabel}"/>
+                                        <TextBlock Text="{Binding Config.ItemSpacing, StringFormat={}{0:0} px}" Style="{StaticResource ValueLabel}"/>
+                                    </Grid>
+                                    <Slider Style="{StaticResource ThinSlider}" Minimum="0" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Config.ItemSpacing, Mode=TwoWay}" Margin="0,8,0,0"/>
+                                </StackPanel>
                             </StackPanel>
-                        </Grid>
-                        <TextBlock Text="{DynamicResource Lang_Position_DragHint}" Style="{StaticResource SectionDescription}" Margin="0,14,0,0"/>
-                        <Border Height="1" Background="#DDE5E1" Margin="0,24,0,16"/>
-                        <StackPanel>
-                            <Grid>
-                                <TextBlock Text="{DynamicResource Lang_Spacing}" Style="{StaticResource SettingLabel}"/>
-                                <TextBlock Text="{Binding Config.ItemSpacing, StringFormat={}{0:0} px}" Style="{StaticResource ValueLabel}"/>
-                            </Grid>
-                            <Slider Style="{StaticResource ThinSlider}" Minimum="0" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Config.ItemSpacing, Mode=TwoWay}" Margin="0,8,0,0"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,20,0,0">
-                            <Grid>
-                                <TextBlock Text="{DynamicResource Lang_Scale}" Style="{StaticResource SettingLabel}"/>
-                                <TextBlock Text="{Binding Config.UiScale, StringFormat={}{0:P0}}" Style="{StaticResource ValueLabel}"/>
-                            </Grid>
-                            <Slider Style="{StaticResource ThinSlider}" Minimum="0.65" Maximum="1.5" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Config.UiScale, Mode=TwoWay}" Margin="0,8,0,0"/>
-                        </StackPanel>
+                        </Expander>
                     </StackPanel>
                 </ScrollViewer>
-                <ScrollViewer x:Name="NotificationsScroller" Grid.Column="0" Background="#FFFFFF"
+                <ScrollViewer x:Name="NotificationsScroller" Grid.Column="1" Background="#FFFFFF"
                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                     Visibility="{Binding IsChecked, ElementName=NavNotifications, Converter={StaticResource BooleanVisibility}}">
-                    <StackPanel x:Name="NotificationsSettings" Margin="32,24,32,24">
-                        <TextBlock Text="{DynamicResource Lang_Settings_Notifications}" Style="{StaticResource SectionTitle}"/>
+                    <StackPanel x:Name="NotificationsSettings" Margin="28,26,24,24">
+                        <TextBlock Text="{DynamicResource Lang_Settings_Notifications}" Style="{StaticResource SettingsPageTitle}"/>
                         <TextBlock Text="{DynamicResource Lang_Settings_NotificationsDescription}" Style="{StaticResource SectionDescription}" Margin="0,4,0,16"/>
                         <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Config.EnableNotifications, Mode=TwoWay}">
                             <TextBlock Text="{DynamicResource Lang_EnableNotify}" TextWrapping="Wrap" Margin="0,0,10,0"/>
                         </CheckBox>
-                        <Border BorderBrush="#BDD8D3" BorderThickness="2,0,0,0" Padding="10,0,0,0" Margin="3,3,0,8">
+                        <Border x:Name="NotificationOptions" BorderBrush="#DDE5E1" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,10,0,0"
+                                Visibility="{Binding Config.EnableNotifications, Converter={StaticResource BooleanVisibility}}">
                             <StackPanel>
                                 <CheckBox Style="{StaticResource ToggleSwitch}" Foreground="#48656D" IsChecked="{Binding Config.EnableServerNotifications, Mode=TwoWay}"
                                     IsEnabled="{Binding Config.EnableNotifications}">
@@ -698,83 +777,113 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
-                <ScrollViewer x:Name="ConnectionScroller" Grid.Column="0" Background="#FFFFFF"
+                <ScrollViewer x:Name="ConnectionScroller" Grid.Column="1" Background="#FFFFFF"
                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                     Visibility="{Binding IsChecked, ElementName=NavConnection, Converter={StaticResource BooleanVisibility}}">
-                    <StackPanel x:Name="ConnectionSettings" Margin="32,24,32,24">
-                        <TextBlock Text="{DynamicResource Lang_ConnectionSettings}" Style="{StaticResource SectionTitle}"/>
-                        <TextBlock Text="{DynamicResource Lang_ConnectionSettings_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,16"/>
-                        <StackPanel Margin="0,0,0,24"
-                            ToolTip="{DynamicResource Lang_ServerSource_Description}">
-                            <TextBlock Text="{DynamicResource Lang_ServerSource}" Foreground="{StaticResource MutedBrush}" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
-                            <Grid>
-                                <ComboBox Style="{StaticResource ModernComboBox}" AutomationProperties.Name="{DynamicResource Lang_ServerSource}"
-                                    ItemsSource="{Binding Servers}"
-                                    SelectedItem="{Binding SelectedServer, Mode=TwoWay}"
-                                    DisplayMemberPath="Name"/>
-                                <TextBlock Text="{DynamicResource Lang_ServerSource_Empty}" Foreground="{StaticResource MutedBrush}"
-                                    FontSize="13" Margin="12,0,26,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <StackPanel x:Name="ConnectionSettings" Margin="28,26,24,24">
+                        <TextBlock Text="{DynamicResource Lang_ConnectionSettings}" Style="{StaticResource SettingsPageTitle}"/>
+                        <Border Background="{StaticResource SettingsTintBrush}" CornerRadius="10" Padding="16" Margin="0,16,0,16">
+                            <DockPanel LastChildFill="True">
+                                <Button x:Name="ConnectionRefreshButton" DockPanel.Dock="Right" Click="BtnRefresh_Click"
+                                        Margin="16,0,0,0" VerticalAlignment="Center">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                            <Setter Property="Content" Value="{DynamicResource Lang_Settings_Reconnect}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                    <Setter Property="Content" Value="{DynamicResource Lang_Settings_RefreshRoster}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <TextBlock FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Setter Property="Text" Value="{Binding PortDetectionStatusText}"/>
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Servers.Count}" Value="0">
-                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                    <Setter Property="Text" Value="{Binding ConnectionStatus}"/>
                                                 </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsConnected}" Value="True"/>
+                                                        <Condition Binding="{Binding ConnectionStatus}" Value=""/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Text" Value="{DynamicResource Lang_Status_Connected}"/>
+                                                </MultiDataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                            </Grid>
+                            </DockPanel>
+                        </Border>
+                        <StackPanel x:Name="ServerSelectorPanel" Margin="0,0,0,8">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Servers.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Servers.Count}" Value="1">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="{DynamicResource Lang_ServerSource}" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
+                            <ComboBox Style="{StaticResource ModernComboBox}" AutomationProperties.Name="{DynamicResource Lang_ServerSource}"
+                                      ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer, Mode=TwoWay}"
+                                      DisplayMemberPath="Name"/>
                         </StackPanel>
                         <CheckBox x:Name="AutoDetectPortToggle" Style="{StaticResource ToggleSwitch}"
                                   IsChecked="{Binding Config.AutoDetectRemoteAppPort, Mode=TwoWay}">
                             <TextBlock Text="{DynamicResource Lang_Port_Auto}" TextWrapping="Wrap" Margin="0,0,12,0"/>
                         </CheckBox>
                         <TextBlock Text="{DynamicResource Lang_Port_AutoDescription}" Style="{StaticResource SectionDescription}" Margin="0,4,0,16"/>
-                        <TextBlock Text="{DynamicResource Lang_RemoteAppPort}" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
-                        <TextBox x:Name="RemoteAppPortInput" Width="144" HorizontalAlignment="Left"
-                                 ToolTip="{DynamicResource Lang_Port_Range}" AutomationProperties.Name="{DynamicResource Lang_RemoteAppPort}">
-                            <TextBox.Style>
-                                <Style TargetType="TextBox" BasedOn="{StaticResource TextInput}">
-                                    <Style.Triggers><DataTrigger Binding="{Binding Config.AutoDetectRemoteAppPort}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Config.AutoDetectRemoteAppPort}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
                                 </Style>
-                            </TextBox.Style>
-                            <TextBox.Text>
-                                <Binding Path="Config.RemoteAppPort" Mode="TwoWay" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True">
-                                    <Binding.ValidationRules><helpers:RemoteAppPortValidationRule/></Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                        <TextBlock Text="{DynamicResource Lang_RemoteAppPort_Description}" Style="{StaticResource SectionDescription}" Margin="0,8,0,16"/>
+                            </StackPanel.Style>
+                            <TextBlock Text="{DynamicResource Lang_RemoteAppPort}" Style="{StaticResource SettingLabel}" Margin="0,0,0,8"/>
+                            <TextBox x:Name="RemoteAppPortInput" Width="144" HorizontalAlignment="Left"
+                                     ToolTip="{DynamicResource Lang_Port_Range}" AutomationProperties.Name="{DynamicResource Lang_RemoteAppPort}">
+                                <TextBox.Style>
+                                    <Style TargetType="TextBox" BasedOn="{StaticResource TextInput}">
+                                        <Style.Triggers><DataTrigger Binding="{Binding Config.AutoDetectRemoteAppPort}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </TextBox.Style>
+                                <TextBox.Text>
+                                    <Binding Path="Config.RemoteAppPort" Mode="TwoWay" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True">
+                                        <Binding.ValidationRules><helpers:RemoteAppPortValidationRule/></Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
+                            <TextBlock Text="{DynamicResource Lang_RemoteAppPort_Description}" Style="{StaticResource SectionDescription}" Margin="0,8,0,16"/>
+                        </StackPanel>
                         <Border Height="1" Background="#DDE5E1" Margin="0,0,0,16"/>
                         <Grid Margin="0,0,0,8">
                             <TextBlock Text="{DynamicResource Lang_Port_Active}" Style="{StaticResource SettingLabel}"/>
                             <TextBlock x:Name="ActiveRemoteAppPortText" Text="{Binding ActiveRemoteAppPort, TargetNullValue=—}" Style="{StaticResource ValueLabel}"/>
                         </Grid>
                         <TextBlock x:Name="PortDetectionStatus" Text="{Binding PortDetectionStatusText}" Style="{StaticResource SectionDescription}" Margin="0,0,0,12"/>
-                        <TextBlock Text="{Binding ConnectionStatus}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,12" Foreground="{StaticResource MutedBrush}">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsConnected}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                        <DataTrigger Binding="{Binding ConnectionStatus}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                        <WrapPanel>
-                            <Button x:Name="DetectRemoteAppButton" Content="{DynamicResource Lang_Port_Detect}" Command="{Binding DetectRemoteAppCommand}" Style="{StaticResource QuietButton}" Margin="0,0,8,8"/>
-                            <Button x:Name="ConnectionRefreshButton" Content="{DynamicResource Lang_Tray_Refresh}" Click="BtnRefresh_Click" Style="{StaticResource QuietButton}" Margin="0,0,0,8"/>
-                        </WrapPanel>
+                        <Button x:Name="DetectRemoteAppButton" Content="{DynamicResource Lang_Port_Detect}"
+                                Command="{Binding DetectRemoteAppCommand}" Style="{StaticResource QuietButton}"
+                                HorizontalAlignment="Left"/>
                     </StackPanel>
                 </ScrollViewer>
-                <ScrollViewer x:Name="ApplicationScroller" Grid.Column="0" Background="#FFFFFF"
+                <ScrollViewer x:Name="ApplicationScroller" Grid.Column="1" Background="#FFFFFF"
                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                     Visibility="{Binding IsChecked, ElementName=NavApplication, Converter={StaticResource BooleanVisibility}}">
-                    <StackPanel x:Name="ApplicationSettings" Margin="32,24,32,24">
-                        <TextBlock Text="{DynamicResource Lang_Settings_Application}" Style="{StaticResource SectionTitle}"/>
-                        <TextBlock Text="{DynamicResource Lang_Settings_ApplicationDescription}" Style="{StaticResource SectionDescription}" Margin="0,4,0,16"/>
+                    <StackPanel x:Name="ApplicationSettings" Margin="28,26,24,24">
+                        <TextBlock Text="{DynamicResource Lang_Settings_Application}" Style="{StaticResource SettingsPageTitle}"/>
+                        <Border Height="16"/>
                         <TextBlock Text="{DynamicResource Lang_Settings_Startup}" Style="{StaticResource SettingLabel}"/>
                         <StackPanel Margin="0,13,0,0">
                             <CheckBox Style="{StaticResource ToggleSwitch}"
@@ -818,6 +927,32 @@
                             </TextBlock>
                         </StackPanel>
                         <Border Height="1" Background="#DDE5E1" Margin="0,24,0,16"/>
+                        <Expander x:Name="ApplicationDetails" Style="{StaticResource SettingsExpander}"
+                                  Header="{DynamicResource Lang_Settings_Advanced}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Lang_Diagnostics}" Style="{StaticResource SettingLabel}"/>
+                                <TextBlock Text="{DynamicResource Lang_Diagnostics_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,11"/>
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource Lang_LogViewer_Open}" Style="{StaticResource QuietButton}" Margin="0,0,9,0" Click="BtnViewLogs_Click"/>
+                                    <Button Content="{DynamicResource Lang_Tray_OpenLogs}" Style="{StaticResource QuietButton}" Click="BtnOpenLogs_Click"/>
+                                </WrapPanel>
+                                <Button Content="{DynamicResource Lang_Reset}" Style="{StaticResource QuietButton}"
+                                        Click="BtnReset_Click" HorizontalAlignment="Left" Margin="0,18,0,0"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+                <ScrollViewer x:Name="AboutScroller" Grid.Column="1" Background="#FFFFFF"
+                    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                    Visibility="{Binding IsChecked, ElementName=NavAbout, Converter={StaticResource BooleanVisibility}}">
+                    <StackPanel x:Name="AboutSettings" Margin="28,26,24,24">
+                        <TextBlock Text="{DynamicResource Lang_Settings_About}" Style="{StaticResource SettingsPageTitle}"/>
+                        <StackPanel Margin="0,18,0,0">
+                            <TextBlock Text="TS6 Speaker Overlay" Style="{StaticResource SettingLabel}" FontSize="16"/>
+                            <TextBlock Text="{Binding CurrentVersion, StringFormat=v{0}}" Style="{StaticResource SectionDescription}"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <Border Height="1" Background="#DDE5E1" Margin="0,20,0,16"/>
                         <TextBlock Text="{DynamicResource Lang_Update_Title}" Style="{StaticResource SettingLabel}"/>
                         <TextBlock Text="{DynamicResource Lang_Update_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,9"/>
                         <TextBlock Text="{Binding UpdateStatusText}" FontSize="13" FontWeight="SemiBold"
@@ -831,244 +966,53 @@
                         <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Config.CheckUpdatesOnStartup, Mode=TwoWay}">
                             <TextBlock Text="{DynamicResource Lang_Update_AutoCheck}" TextWrapping="Wrap"/>
                         </CheckBox>
-                        <Border Height="1" Background="#DDE5E1" Margin="0,24,0,16"/>
-                        <TextBlock Text="{DynamicResource Lang_Diagnostics}" Style="{StaticResource SettingLabel}"/>
-                        <TextBlock Text="{DynamicResource Lang_Diagnostics_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,11"/>
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="{DynamicResource Lang_LogViewer_Open}" Style="{StaticResource QuietButton}" Margin="0,0,9,0" Click="BtnViewLogs_Click"/>
-                            <Button Content="{DynamicResource Lang_Tray_OpenLogs}" Style="{StaticResource QuietButton}" Click="BtnOpenLogs_Click"/>
-                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
-                <Border Grid.Column="1" Background="#DDE5E1"/>
-                <Border Grid.Column="2" Background="{StaticResource RailBrush}">
+                <Border x:Name="PreviewRail" Grid.Column="2" Width="244"
+                        Visibility="{Binding IsChecked, ElementName=NavDisplay, Converter={StaticResource BooleanVisibility}}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel Margin="24">
-                            <TextBlock Text="{DynamicResource Lang_LivePreview}" FontSize="14" FontWeight="SemiBold"/>
-                            <TextBlock Text="{DynamicResource Lang_LivePreview_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,12"/>
-                            <Border Background="#0D2026" CornerRadius="14" Padding="10" Height="196">
-                                <StackPanel VerticalAlignment="{Binding Config.UserListAlignment}">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Setter Property="Orientation" Value="Vertical"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsHorizontalAvatarLayout}" Value="True">
-                                                    <Setter Property="Orientation" Value="Horizontal"/>
-                                                    <Setter Property="HorizontalAlignment" Value="{Binding Config.UserListHorizontalAlignment}"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
-
-                                    <!-- Member 1: Speaking -->
-                                    <Grid x:Name="PreviewTalkingRow"
-                                          Margin="{Binding Config.ItemSpacing, Converter={StaticResource SpacingConverter}}"
-                                          HorizontalAlignment="{Binding Config.UserListHorizontalAlignment}">
-                                        <Border CornerRadius="10" BorderThickness="1" BorderBrush="#34515A">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background">
-                                                        <Setter.Value>
-                                                            <SolidColorBrush Color="#14272E" Opacity="{Binding Config.BackgroundOpacity}"/>
-                                                        </Setter.Value>
-                                                    </Setter>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-                                        <Border CornerRadius="10" BorderThickness="1.5"
-                                                Background="{Binding Config.TalkingSurfaceBrush}"
-                                                BorderBrush="{Binding Config.TalkingBrush}">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-                                        <Grid Margin="10,7">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid VerticalAlignment="Center">
-                                                <Grid.Style>
-                                                    <Style TargetType="Grid">
-                                                        <Setter Property="Width" Value="{Binding Config.AvatarSize}"/>
-                                                        <Setter Property="Height" Value="{Binding Config.AvatarSize}"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
-                                                                <Setter Property="Width" Value="10"/>
-                                                                <Setter Property="Height" Value="10"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="None">
-                                                                <Setter Property="Width" Value="0"/>
-                                                                <Setter Property="Height" Value="0"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Grid.Style>
-                                                <Border x:Name="PreviewAvatar" CornerRadius="20">
-                                                    <TextBlock Text="N" FontSize="{Binding Config.AvatarSize, Converter={StaticResource AvatarInitialsFontSizeConverter}}"
-                                                               FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
-                                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                            <Setter Property="Background" Value="#305268"/>
-                                                            <Setter Property="BorderBrush" Value="{Binding Config.TalkingBrush}"/>
-                                                            <Setter Property="BorderThickness" Value="2"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
-                                                                    <Setter Property="Background" Value="{Binding Config.TalkingBrush}"/>
-                                                                    <Setter Property="BorderThickness" Value="0"/>
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="None">
-                                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
-                                                </Border>
-                                            </Grid>
-                                            <TextBlock x:Name="PreviewUserName" Grid.Column="1" Text="Nova" FontFamily="{Binding Config.NameFontFamily}" FontSize="{Binding Config.FontSize}" FontWeight="SemiBold" Foreground="#F5FBFA" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
-                                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Height="16" VerticalAlignment="Center">
-                                                <StackPanel.Style>
-                                                    <Style TargetType="StackPanel">
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
-                                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </StackPanel.Style>
-                                                <Border Width="3" Height="7" CornerRadius="1.5" Background="{Binding Config.TalkingBrush}" VerticalAlignment="Center"/>
-                                                <Border Width="3" Height="14" CornerRadius="1.5" Background="{Binding Config.TalkingBrush}" VerticalAlignment="Center" Margin="3,0"/>
-                                                <Border Width="3" Height="10" CornerRadius="1.5" Background="{Binding Config.TalkingBrush}" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Grid>
-
-                                    <!-- Member 2: Silent + Muted (hidden in ShowOnlyTalking mode) -->
-                                    <Grid x:Name="PreviewSilentRow"
-                                          Margin="{Binding Config.ItemSpacing, Converter={StaticResource SpacingConverter}}"
-                                          HorizontalAlignment="{Binding Config.UserListHorizontalAlignment}">
-                                        <Grid.Style>
-                                            <Style TargetType="Grid">
+                        <Border Background="{StaticResource SettingsTintBrush}" BorderBrush="{StaticResource SettingsDividerBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,27,24,24" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Lang_LivePreview}" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedBrush}"/>
+                                <Border Background="#142A31" CornerRadius="9" Padding="10" Height="144" Margin="0,10,0,0">
+                                    <StackPanel VerticalAlignment="{Binding Config.UserListAlignment}">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Orientation" Value="Vertical"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Config.ShowOnlyTalking}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <DataTrigger Binding="{Binding IsHorizontalAvatarLayout}" Value="True">
+                                                        <Setter Property="Orientation" Value="Horizontal"/>
+                                                        <Setter Property="HorizontalAlignment" Value="{Binding Config.UserListHorizontalAlignment}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </Grid.Style>
-                                        <Border CornerRadius="10" BorderThickness="1" BorderBrush="#34515A">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background">
-                                                        <Setter.Value>
-                                                            <SolidColorBrush Color="#14272E" Opacity="{Binding Config.BackgroundOpacity}"/>
-                                                        </Setter.Value>
-                                                    </Setter>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                        </Border>
-                                        <Grid Margin="10,7">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid VerticalAlignment="Center">
-                                                <Grid.Style>
-                                                    <Style TargetType="Grid">
-                                                        <Setter Property="Width" Value="{Binding Config.AvatarSize}"/>
-                                                        <Setter Property="Height" Value="{Binding Config.AvatarSize}"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
-                                                                <Setter Property="Width" Value="10"/>
-                                                                <Setter Property="Height" Value="10"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="None">
-                                                                <Setter Property="Width" Value="0"/>
-                                                                <Setter Property="Height" Value="0"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Grid.Style>
-                                                <Border CornerRadius="20">
-                                                    <TextBlock Text="M" FontSize="{Binding Config.AvatarSize, Converter={StaticResource AvatarInitialsFontSizeConverter}}"
-                                                               FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
-                                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                            <Setter Property="Background" Value="#5C4D7D"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
-                                                                    <Setter Property="Background" Value="#657386"/>
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="None">
-                                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
-                                                </Border>
-                                            </Grid>
-                                            <TextBlock Grid.Column="1" Text="Mira" FontFamily="{Binding Config.NameFontFamily}" FontSize="{Binding Config.FontSize}" FontWeight="SemiBold" Foreground="#C8D8DA" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                        </StackPanel.Style>
+
+                                        <!-- Member 1: Speaking -->
+                                        <Grid x:Name="PreviewTalkingRow"
+                                              Margin="{Binding Config.ItemSpacing, Converter={StaticResource SpacingConverter}}"
+                                              HorizontalAlignment="{Binding Config.UserListHorizontalAlignment}">
+                                            <Border CornerRadius="10" BorderThickness="1" BorderBrush="#34515A">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background">
+                                                            <Setter.Value>
+                                                                <SolidColorBrush Color="#14272E" Opacity="{Binding Config.BackgroundOpacity}"/>
+                                                            </Setter.Value>
+                                                        </Setter>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
                                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                            <Border Grid.Column="2" Padding="4,2" CornerRadius="4" Background="#4A202B" BorderBrush="#8FFF6B78" BorderThickness="1" VerticalAlignment="Center">
+                                                </Border.Style>
+                                            </Border>
+                                            <Border CornerRadius="10" BorderThickness="1.5"
+                                                    Background="{Binding Config.TalkingSurfaceBrush}"
+                                                    BorderBrush="{Binding Config.TalkingBrush}">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
                                                         <Style.Triggers>
@@ -1078,24 +1022,211 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
-                                                <TextBlock Text="×" Foreground="#FF8792" FontSize="11" FontWeight="Bold"/>
                                             </Border>
+                                            <Grid Margin="10,7">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid VerticalAlignment="Center">
+                                                    <Grid.Style>
+                                                        <Style TargetType="Grid">
+                                                            <Setter Property="Width" Value="{Binding Config.AvatarSize}"/>
+                                                            <Setter Property="Height" Value="{Binding Config.AvatarSize}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
+                                                                    <Setter Property="Width" Value="10"/>
+                                                                    <Setter Property="Height" Value="10"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="None">
+                                                                    <Setter Property="Width" Value="0"/>
+                                                                    <Setter Property="Height" Value="0"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Grid.Style>
+                                                    <Border x:Name="PreviewAvatar" CornerRadius="20">
+                                                        <TextBlock Text="N" FontSize="{Binding Config.AvatarSize, Converter={StaticResource AvatarInitialsFontSizeConverter}}"
+                                                                   FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Setter Property="Background" Value="#305268"/>
+                                                                <Setter Property="BorderBrush" Value="{Binding Config.TalkingBrush}"/>
+                                                                <Setter Property="BorderThickness" Value="2"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
+                                                                        <Setter Property="Background" Value="{Binding Config.TalkingBrush}"/>
+                                                                        <Setter Property="BorderThickness" Value="0"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="None">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                    </Border>
+                                                </Grid>
+                                                <TextBlock x:Name="PreviewUserName" Grid.Column="1" Text="Nova" FontFamily="{Binding Config.NameFontFamily}" FontSize="{Binding Config.FontSize}" FontWeight="SemiBold" Foreground="#F5FBFA" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Height="16" VerticalAlignment="Center">
+                                                    <StackPanel.Style>
+                                                        <Style TargetType="StackPanel">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </StackPanel.Style>
+                                                    <Border Width="3" Height="7" CornerRadius="1.5" Background="{Binding Config.TalkingBrush}" VerticalAlignment="Center"/>
+                                                    <Border Width="3" Height="14" CornerRadius="1.5" Background="{Binding Config.TalkingBrush}" VerticalAlignment="Center" Margin="3,0"/>
+                                                    <Border Width="3" Height="10" CornerRadius="1.5" Background="{Binding Config.TalkingBrush}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Grid>
                                         </Grid>
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-                            <Border Height="1" Background="#DDE5E1" Margin="0,24"/>
-                            <TextBlock Text="{DynamicResource Lang_Settings_AutoSaved}" Style="{StaticResource SectionDescription}"/>
-                        </StackPanel>
+
+                                        <!-- Member 2: Silent + Muted (hidden in ShowOnlyTalking mode) -->
+                                        <Grid x:Name="PreviewSilentRow"
+                                              Margin="{Binding Config.ItemSpacing, Converter={StaticResource SpacingConverter}}"
+                                              HorizontalAlignment="{Binding Config.UserListHorizontalAlignment}">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Config.ShowOnlyTalking}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Border CornerRadius="10" BorderThickness="1" BorderBrush="#34515A">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background">
+                                                            <Setter.Value>
+                                                                <SolidColorBrush Color="#14272E" Opacity="{Binding Config.BackgroundOpacity}"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                            <Grid Margin="10,7">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid VerticalAlignment="Center">
+                                                    <Grid.Style>
+                                                        <Style TargetType="Grid">
+                                                            <Setter Property="Width" Value="{Binding Config.AvatarSize}"/>
+                                                            <Setter Property="Height" Value="{Binding Config.AvatarSize}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
+                                                                    <Setter Property="Width" Value="10"/>
+                                                                    <Setter Property="Height" Value="10"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="None">
+                                                                    <Setter Property="Width" Value="0"/>
+                                                                    <Setter Property="Height" Value="0"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Grid.Style>
+                                                    <Border CornerRadius="20">
+                                                        <TextBlock Text="M" FontSize="{Binding Config.AvatarSize, Converter={StaticResource AvatarInitialsFontSizeConverter}}"
+                                                                   FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Setter Property="Background" Value="#5C4D7D"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="Indicator">
+                                                                        <Setter Property="Background" Value="#657386"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="None">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                    </Border>
+                                                </Grid>
+                                                <TextBlock Grid.Column="1" Text="Mira" FontFamily="{Binding Config.NameFontFamily}" FontSize="{Binding Config.FontSize}" FontWeight="SemiBold" Foreground="#C8D8DA" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <Border Grid.Column="2" Padding="4,2" CornerRadius="4" Background="#4A202B" BorderBrush="#8FFF6B78" BorderThickness="1" VerticalAlignment="Center">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Config.AvatarDisplayMode}" Value="AvatarOnly">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="×" Foreground="#FF8792" FontSize="11" FontWeight="Bold"/>
+                                                </Border>
+                                            </Grid>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
                     </ScrollViewer>
                 </Border>
             </Grid>
 
-            <Border Grid.Row="4" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="#DDE5E1" BorderThickness="0,1,0,0" CornerRadius="0,0,18,18">
-                <Grid Margin="32,0">
-                    <Button Content="{DynamicResource Lang_Reset}" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" Click="BtnReset_Click"/>
-                    <Button Content="{DynamicResource Lang_Save}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Click="BtnSave_Click"/>
-                </Grid>
+            <Border Grid.Row="2" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource SettingsDividerBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,18,18">
+                <DockPanel Margin="22,0">
+                    <Button DockPanel.Dock="Right" Content="{DynamicResource Lang_Save}" Style="{StaticResource PrimaryButton}"
+                            Click="BtnSave_Click" Margin="16,0,0,0"/>
+                    <TextBlock Text="{DynamicResource Lang_Settings_AutoSaved}" Style="{StaticResource SectionDescription}" FontSize="12"
+                               VerticalAlignment="Center"/>
+                </DockPanel>
             </Border>
         </Grid>
     </Border>

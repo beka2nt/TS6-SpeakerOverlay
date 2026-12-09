@@ -21,7 +21,7 @@
     <s:String x:Key="Lang_Notify_ServerLeft">{0} left the server</s:String>
     <s:String x:Key="Lang_Notify_ChannelJoined">{0} joined your channel</s:String>
     <s:String x:Key="Lang_Notify_ChannelLeft">{0} left your channel</s:String>
-    <s:String x:Key="Lang_ShowOnlyTalking">Discord-style speaker mode</s:String>
+    <s:String x:Key="Lang_ShowOnlyTalking">Show only speakers</s:String>
     <s:String x:Key="Lang_ShowOnlyTalking_Description">Stays hidden while silent and shows only active speakers.</s:String>
     <s:String x:Key="Lang_AutoStart">Show at Windows sign-in</s:String>
     <s:String x:Key="Lang_AutoStart_Description">Shows immediately at sign-in. The TeamSpeak option below takes priority when both are enabled.</s:String>
@@ -110,11 +110,11 @@
     <s:String x:Key="Lang_Position_BottomLeft">Bottom left</s:String>
     <s:String x:Key="Lang_Position_BottomCenter">Bottom center</s:String>
     <s:String x:Key="Lang_Position_BottomRight">Bottom right</s:String>
-    <s:String x:Key="Lang_Settings_Display">Display &amp; appearance</s:String>
+    <s:String x:Key="Lang_Settings_Display">Overlay</s:String>
     <s:String x:Key="Lang_Settings_Position">Layout &amp; position</s:String>
     <s:String x:Key="Lang_Settings_Notifications">Notifications</s:String>
     <s:String x:Key="Lang_Settings_Connection">Connection</s:String>
-    <s:String x:Key="Lang_Settings_Application">App &amp; logs</s:String>
+    <s:String x:Key="Lang_Settings_Application">App</s:String>
     <s:String x:Key="Lang_Settings_NotificationsDescription">Choose which server and current-channel joins and leaves you want to see.</s:String>
     <s:String x:Key="Lang_Settings_ApplicationDescription">Manage startup behavior, software updates and activity logs.</s:String>
     <s:String x:Key="Lang_Settings_Startup">Startup behavior</s:String>
@@ -160,4 +160,8 @@
     <s:String x:Key="Lang_Hotkeys_Conflict">Unable to register hotkeys; another application may already use them.</s:String>
     <s:String x:Key="Lang_LogViewer_Search">Filter log entries…</s:String>
     <s:String x:Key="Lang_LogViewer_Copied">Copied</s:String>
+    <s:String x:Key="Lang_Settings_About">About</s:String>
+    <s:String x:Key="Lang_Settings_Advanced">Advanced settings</s:String>
+    <s:String x:Key="Lang_Settings_Reconnect">Reconnect</s:String>
+    <s:String x:Key="Lang_Settings_RefreshRoster">Refresh roster</s:String>
 </ResourceDictionary>

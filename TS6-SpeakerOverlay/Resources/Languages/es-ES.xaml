@@ -21,7 +21,7 @@
     <s:String x:Key="Lang_Notify_ServerLeft">{0} ha salido del servidor</s:String>
     <s:String x:Key="Lang_Notify_ChannelJoined">{0} ha entrado en tu canal</s:String>
     <s:String x:Key="Lang_Notify_ChannelLeft">{0} ha salido de tu canal</s:String>
-    <s:String x:Key="Lang_ShowOnlyTalking">Modo de hablantes tipo Discord</s:String>
+    <s:String x:Key="Lang_ShowOnlyTalking">Mostrar solo a quien habla</s:String>
     <s:String x:Key="Lang_ShowOnlyTalking_Description">Se oculta cuando hay silencio y muestra solo a quienes están hablando.</s:String>
     <s:String x:Key="Lang_AutoStart">Mostrar al iniciar sesión en Windows</s:String>
     <s:String x:Key="Lang_AutoStart_Description">Se muestra al iniciar sesión. Si activas ambas opciones, tiene prioridad la opción de TeamSpeak de abajo.</s:String>
@@ -106,11 +106,11 @@
     <s:String x:Key="Lang_Position_BottomLeft">Abajo a la izquierda</s:String>
     <s:String x:Key="Lang_Position_BottomCenter">Abajo en el centro</s:String>
     <s:String x:Key="Lang_Position_BottomRight">Abajo a la derecha</s:String>
-    <s:String x:Key="Lang_Settings_Display">Aspecto y contenido</s:String>
+    <s:String x:Key="Lang_Settings_Display">Superposición</s:String>
     <s:String x:Key="Lang_Settings_Position">Diseño y posición</s:String>
-    <s:String x:Key="Lang_Settings_Notifications">Notificaciones</s:String>
+    <s:String x:Key="Lang_Settings_Notifications">Avisos</s:String>
     <s:String x:Key="Lang_Settings_Connection">Conexión</s:String>
-    <s:String x:Key="Lang_Settings_Application">App y registros</s:String>
+    <s:String x:Key="Lang_Settings_Application">Aplicación</s:String>
     <s:String x:Key="Lang_Settings_NotificationsDescription">Elige qué entradas y salidas del servidor y del canal actual quieres ver.</s:String>
     <s:String x:Key="Lang_Settings_ApplicationDescription">Gestiona el inicio, las actualizaciones y los registros de actividad.</s:String>
     <s:String x:Key="Lang_Settings_Startup">Inicio de la aplicación</s:String>
@@ -156,4 +156,8 @@
     <s:String x:Key="Lang_Hotkeys_Conflict">No se pudieron registrar los atajos; otra aplicación puede estar usándolos.</s:String>
     <s:String x:Key="Lang_LogViewer_Search">Filtrar entradas del registro…</s:String>
     <s:String x:Key="Lang_LogViewer_Copied">Copiado</s:String>
+    <s:String x:Key="Lang_Settings_About">Acerca de</s:String>
+    <s:String x:Key="Lang_Settings_Advanced">Ajustes avanzados</s:String>
+    <s:String x:Key="Lang_Settings_Reconnect">Reconectar</s:String>
+    <s:String x:Key="Lang_Settings_RefreshRoster">Actualizar lista</s:String>
 </ResourceDictionary>

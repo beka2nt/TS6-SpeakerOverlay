@@ -21,7 +21,7 @@
     <s:String x:Key="Lang_Notify_ServerLeft">{0} 已退出服务器</s:String>
     <s:String x:Key="Lang_Notify_ChannelJoined">{0} 进入当前频道</s:String>
     <s:String x:Key="Lang_Notify_ChannelLeft">{0} 离开当前频道</s:String>
-    <s:String x:Key="Lang_ShowOnlyTalking">Discord 式说话模式</s:String>
+    <s:String x:Key="Lang_ShowOnlyTalking">只显示说话者</s:String>
     <s:String x:Key="Lang_ShowOnlyTalking_Description">无人说话时隐藏；有人开口时只显示正在说话的人。</s:String>
     <s:String x:Key="Lang_AutoStart">随 Windows 登录直接显示</s:String>
     <s:String x:Key="Lang_AutoStart_Description">登录后立即显示；同时开启下方选项时，优先等待 TeamSpeak。</s:String>
@@ -108,11 +108,11 @@
     <s:String x:Key="Lang_Position_BottomLeft">左下角</s:String>
     <s:String x:Key="Lang_Position_BottomCenter">底部中间</s:String>
     <s:String x:Key="Lang_Position_BottomRight">右下角</s:String>
-    <s:String x:Key="Lang_Settings_Display">显示外观</s:String>
+    <s:String x:Key="Lang_Settings_Display">悬浮窗</s:String>
     <s:String x:Key="Lang_Settings_Position">排列定位</s:String>
-    <s:String x:Key="Lang_Settings_Notifications">进出通知</s:String>
-    <s:String x:Key="Lang_Settings_Connection">连接服务器</s:String>
-    <s:String x:Key="Lang_Settings_Application">应用与日志</s:String>
+    <s:String x:Key="Lang_Settings_Notifications">通知</s:String>
+    <s:String x:Key="Lang_Settings_Connection">连接</s:String>
+    <s:String x:Key="Lang_Settings_Application">应用</s:String>
     <s:String x:Key="Lang_Settings_NotificationsDescription">只接收你关心的服务器和当前频道进出提醒。</s:String>
     <s:String x:Key="Lang_Settings_ApplicationDescription">管理启动方式、版本更新和运行日志。</s:String>
     <s:String x:Key="Lang_Settings_Startup">启动方式</s:String>
@@ -158,4 +158,8 @@
     <s:String x:Key="Lang_Hotkeys_Conflict">快捷键注册冲突，可能已被其他应用占用。</s:String>
     <s:String x:Key="Lang_LogViewer_Search">搜索日志内容…</s:String>
     <s:String x:Key="Lang_LogViewer_Copied">已复制</s:String>
+    <s:String x:Key="Lang_Settings_About">关于</s:String>
+    <s:String x:Key="Lang_Settings_Advanced">高级设置</s:String>
+    <s:String x:Key="Lang_Settings_Reconnect">重新连接</s:String>
+    <s:String x:Key="Lang_Settings_RefreshRoster">刷新名单</s:String>
 </ResourceDictionary>
