@@ -162,4 +162,7 @@
     <s:String x:Key="Lang_Settings_Advanced">高级设置</s:String>
     <s:String x:Key="Lang_Settings_Reconnect">重新连接</s:String>
     <s:String x:Key="Lang_Settings_RefreshRoster">刷新名单</s:String>
+    <s:String x:Key="Lang_Port_Reserved">Windows 已保留端口 {0}（{1}）。请在 TS 中换用其他端口，再同步修改此处或开启自动识别。</s:String>
+    <s:String x:Key="Lang_Port_ReservedRemembered">Windows 已保留记忆端口 {0}（{1}）。请核对 TS 远程应用端口，如仍为 {0}，请更换后重新检测。</s:String>
+    <s:String x:Key="Lang_MiSansCredit">中文界面使用小米 MiSans 字体</s:String>
 </ResourceDictionary>

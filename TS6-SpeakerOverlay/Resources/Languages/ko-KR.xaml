@@ -160,4 +160,7 @@
     <s:String x:Key="Lang_Settings_Advanced">고급 설정</s:String>
     <s:String x:Key="Lang_Settings_Reconnect">다시 연결</s:String>
     <s:String x:Key="Lang_Settings_RefreshRoster">목록 새로 고침</s:String>
+    <s:String x:Key="Lang_Port_Reserved">Windows에서 포트 {0}({1})을 예약했습니다. TS에서 포트를 변경하고 여기에도 적용하거나 자동 감지를 켜세요.</s:String>
+    <s:String x:Key="Lang_Port_ReservedRemembered">Windows에서 저장된 포트 {0}({1})을 예약했습니다. TS가 아직 {0}을 사용하면 변경한 후 다시 감지하세요.</s:String>
+    <s:String x:Key="Lang_MiSansCredit">중국어 인터페이스 글꼴: Xiaomi MiSans</s:String>
 </ResourceDictionary>

@@ -1,3 +1,10 @@
+## v1.8.2
+
+- 连接页和悬浮窗可提示 Windows 保留的 TCP 端口，并区分手动端口与自动模式记忆的端口。
+- 中文设置内嵌小米 MiSans，正文调至 14，启用 ClearType 和 Windows 11 原生圆角。
+- The overlay and Connection page now identify Windows-reserved ports and distinguish manual settings from remembered ports.
+- Settings use ClearType, larger body text and native Windows 11 corners. Chinese settings include Xiaomi MiSans.
+
 ## v1.8.1
 
 ### 中文

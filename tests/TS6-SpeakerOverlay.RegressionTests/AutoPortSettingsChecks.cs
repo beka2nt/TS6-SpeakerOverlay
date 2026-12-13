@@ -56,6 +56,7 @@ internal static class AutoPortSettingsChecks
         var copied = JsonSerializer.Deserialize<AppConfig>(JsonSerializer.Serialize(old))!;
         Check(!copied.AutoDetectRemoteAppPort && copied.RemoteAppPort == 6200, "manual connection mode survives config roundtrip");
 
+        CheckReservedPort();
         RefreshRecoversConnection(false, false);
         RefreshRecoversConnection(true, false);
         RefreshRecoversConnection(false, true);
@@ -121,6 +122,45 @@ internal static class AutoPortSettingsChecks
         return _checks;
     }
 
+    private static void CheckReservedPort()
+    {
+        const string table = " 起始端口   结束端口\r\n  6165   6264\r\n 50000 50059 *\r\n";
+        Check(WindowsPortReservations.Contains(table, 6165) && WindowsPortReservations.Contains(table, 6264)
+            && WindowsPortReservations.Contains(table, 50000) && !WindowsPortReservations.Contains(table, 6265)
+            && !WindowsPortReservations.Contains("error 6200", 6200), "Windows TCP exclusion ranges respect both bounds and optional marks");
+        var config = new AppConfig { Language = "zh-CN", RemoteAppPort = 6200, AutoDetectRemoteAppPort = false };
+        var discovery = new AutoPortConnectionChecks.Discovery(new(true, true, []));
+        int starts = 0;
+        using var manager = new Ts6ConnectionManager(discovery, _ =>
+        {
+            starts++;
+            return new AutoPortConnectionChecks.Connection();
+        }, false, 6200, TimeSpan.FromHours(1), dispatch: action => System.Windows.Application.Current.Dispatcher.Invoke(action),
+            inspectReservation: (port, token) => Task.FromResult(port == 6200 ? "IPv4 / IPv6" : null));
+        using var vm = new MainViewModel(config, manager, false);
+        var window = new SettingsWindow(vm);
+        SettingsOrganizationChecks.Select(window, "Connection");
+        Await(manager.StartAsync());
+        Check(starts == 0 && vm.ConnectionStatus.Contains("6200") && vm.ConnectionStatus.Contains("保留"),
+            "manual reserved port reports the Windows exclusion before connecting");
+        Check(window.FontFamily.Source.Contains("MiSans") && window.FontFamily.GetTypefaces().Any(face =>
+            face.TryGetGlyphTypeface(out var glyph) && glyph.FamilyNames.Values.Contains("MiSans")),
+            "Chinese settings load embedded MiSans glyphs");
+        config.AutoDetectRemoteAppPort = true;
+        Until(() => vm.ConnectionStatus.Contains("记忆"));
+        Check(starts == 0 && vm.ConnectionStatus.Contains("6200"), "automatic mode identifies a reserved remembered port");
+        config.Language = "en-US";
+        LanguageHelper.SetLanguage("en-US");
+        Arrange(window);
+        Check(!window.FontFamily.Source.Contains("MiSans") && vm.ConnectionStatus.Contains("reserved"),
+            "font and reservation message follow the selected language");
+        discovery.Result = new(true, true, [new("127.0.0.1", 16200, 100)]);
+        Await(manager.DetectNowAsync());
+        Check(starts == 1 && vm.IsConnected && config.RemoteAppPort == 16200,
+            "a working new listener takes precedence over the excluded remembered port");
+        window.Close();
+    }
+
     private static void RefreshRecoversConnection(bool redetect, bool initiallyVerified)
     {
         var endpoint = new Ts6Endpoint("127.0.0.1", 6200, 100);
@@ -146,6 +186,22 @@ internal static class AutoPortSettingsChecks
                 scenario + " rebuilds a stale session on the same port and accepts the fresh snapshot");
         }
         finally { window.Close(); }
+    }
+
+    internal static void RenderPortDiagnostic(int port, string output)
+    {
+        var config = new AppConfig { Language = "zh-CN", RemoteAppPort = port, AutoDetectRemoteAppPort = false };
+        using var manager = new Ts6ConnectionManager(new AutoPortConnectionChecks.Discovery(new(true, true, [])),
+            _ => new AutoPortConnectionChecks.Connection(), false, port, TimeSpan.FromHours(1),
+            action => System.Windows.Application.Current.Dispatcher.Invoke(action), new WindowsPortReservations().InspectAsync);
+        using var vm = new MainViewModel(config, manager, false);
+        var window = new SettingsWindow(vm);
+        SettingsOrganizationChecks.Select(window, "Connection");
+        Await(manager.StartAsync());
+        Arrange(window);
+        Console.WriteLine($"Windows exclusion check for {port}: {manager.State} {manager.ReservedFamilies}");
+        Save(window, output);
+        window.Close();
     }
 
     internal static void RenderPreviews(string directory)

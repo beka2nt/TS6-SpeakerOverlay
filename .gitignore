@@ -32,3 +32,4 @@ avatars/
 *.log
 [Bb]in
 [Oo]bj/
+/TS6-SpeakerOverlay/Resources/Fonts/MiSans-*.ttf

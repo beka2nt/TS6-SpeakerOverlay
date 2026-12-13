@@ -160,4 +160,7 @@
     <s:String x:Key="Lang_Settings_Advanced">Ajustes avanzados</s:String>
     <s:String x:Key="Lang_Settings_Reconnect">Reconectar</s:String>
     <s:String x:Key="Lang_Settings_RefreshRoster">Actualizar lista</s:String>
+    <s:String x:Key="Lang_Port_Reserved">Windows ha reservado el puerto {0} ({1}). Cámbialo en TS y aquí o activa la detección automática.</s:String>
+    <s:String x:Key="Lang_Port_ReservedRemembered">Windows ha reservado el puerto guardado {0} ({1}). Si TS sigue usando {0}, cámbialo y vuelve a detectar.</s:String>
+    <s:String x:Key="Lang_MiSansCredit">Interfaz en chino: MiSans de Xiaomi</s:String>
 </ResourceDictionary>

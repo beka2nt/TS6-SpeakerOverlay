@@ -2,7 +2,7 @@ using TS6_SpeakerOverlay.Models;
 
 namespace TS6_SpeakerOverlay.Services;
 
-internal enum Ts6PortState { WaitingForTeamSpeak, Searching, Connecting, Connected, NoRemoteAppListener, AmbiguousCandidates, AuthorizationRequired, InspectionFailed }
+internal enum Ts6PortState { WaitingForTeamSpeak, Searching, Connecting, Connected, PortReserved, NoRemoteAppListener, AmbiguousCandidates, AuthorizationRequired, InspectionFailed }
 
 internal sealed class Ts6ConnectionManager : ITs6Connection
 {
@@ -22,6 +22,7 @@ internal sealed class Ts6ConnectionManager : ITs6Connection
     private readonly ITs6PortDiscovery _discovery;
     private readonly Func<Ts6Endpoint, ITs6Connection> _createConnection;
     private readonly Action<Action> _dispatch;
+    private readonly Func<int, CancellationToken, Task<string?>>? _inspectReservation;
     private readonly TimeSpan _interval;
     private Session? _current;
     private Ts6Endpoint? _lastVerifiedEndpoint;
@@ -47,14 +48,17 @@ internal sealed class Ts6ConnectionManager : ITs6Connection
     {
         get { lock (_sync) return _current is { Active: true, TransportConnected: true } session ? session.Endpoint.Port : null; }
     }
+    internal string? ReservedFamilies { get; private set; }
     internal Ts6PortState State { get { lock (_sync) return _state; } }
 
     // dispatch must deliver synchronously. The WPF caller uses Dispatcher.Invoke,
     // so the current-session check runs when the UI actually receives the event.
     internal Ts6ConnectionManager(ITs6PortDiscovery discovery, Func<Ts6Endpoint, ITs6Connection> createConnection,
-        bool automatic, int configuredPort, TimeSpan? detectionInterval = null, Action<Action>? dispatch = null)
+        bool automatic, int configuredPort, TimeSpan? detectionInterval = null, Action<Action>? dispatch = null,
+        Func<int, CancellationToken, Task<string?>>? inspectReservation = null)
     {
         _discovery = discovery;
+        _inspectReservation = inspectReservation;
         _createConnection = createConnection;
         _automatic = automatic;
         _configuredPort = configuredPort is >= 1 and <= 65535 ? configuredPort : 5899;
@@ -164,12 +168,33 @@ internal sealed class Ts6ConnectionManager : ITs6Connection
                 hasTransport = _current is { Active: true, TransportConnected: true };
             }
 
+            if (automatic && !hasTransport && State != Ts6PortState.PortReserved)
+                PublishRevision(revision, () => SetState(Ts6PortState.Searching, revision));
+            var result = await _discovery.DiscoverAsync(_token).ConfigureAwait(false);
+            if (!IsRevision(revision)) return;
+
+            bool missingListener = automatic
+                ? result.InspectionSucceeded && result.IsTeamSpeakRunning && result.Candidates.Count == 0
+                : !result.Candidates.Any(item => item.Port == port);
+            if (!hasTransport && missingListener && _inspectReservation != null)
+            {
+                var families = await _inspectReservation(port, _token).ConfigureAwait(false);
+                if (!IsRevision(revision)) return;
+                // Manual fallback targets IPv4. An IPv6-only exclusion cannot block it.
+                if (families != null && (automatic || families != "IPv6"))
+                {
+                    PublishRevision(revision, () =>
+                    {
+                        ReservedFamilies = families;
+                        SetState(Ts6PortState.PortReserved, revision);
+                    });
+                    return;
+                }
+            }
+
             Ts6Endpoint? endpoint;
             if (automatic)
             {
-                if (!hasTransport) PublishRevision(revision, () => SetState(Ts6PortState.Searching, revision));
-                var result = await _discovery.DiscoverAsync(_token).ConfigureAwait(false);
-                if (!IsRevision(revision)) return;
                 Ts6PortState? failure = !result.InspectionSucceeded ? Ts6PortState.InspectionFailed
                     : !result.IsTeamSpeakRunning ? Ts6PortState.WaitingForTeamSpeak
                     : result.Candidates.Count == 0 ? Ts6PortState.NoRemoteAppListener : null;
@@ -186,8 +211,6 @@ internal sealed class Ts6ConnectionManager : ITs6Connection
             {
                 // Resolve the selected port's address family when TS is inspectable.
                 // An explicit manual port still works if inspection is unavailable.
-                var result = await _discovery.DiscoverAsync(_token).ConfigureAwait(false);
-                if (!IsRevision(revision)) return;
                 var choices = result.InspectionSucceeded
                     ? result.Candidates.Where(item => item.Port == port).GroupBy(item => item.ProcessId)
                         .Select(group => group.OrderBy(item => item.Host == "127.0.0.1" ? 0 : 1).First()).ToArray()

@@ -90,6 +90,12 @@ internal static class SettingsOrganizationChecks
             var window = new SettingsWindow(vm);
             Arrange(window);
             Check(((RadioButton)window.FindName("NavDisplay")).IsChecked == true, language.Code + " opens appearance by default");
+            Check(!window.AllowsTransparency && window.Background is SolidColorBrush { Color.A: 255 }
+                && TextOptions.GetTextRenderingMode(window) == TextRenderingMode.ClearType,
+                language.Code + " settings use ClearType on an opaque window");
+            Check(window.FontSize == 14 && ((RadioButton)window.FindName("NavDisplay")).FontSize == 14
+                && ((ComboBox)window.FindName("LanguageSelector")).FontSize == 14,
+                language.Code + " settings use 14-unit body text and controls");
             var root = (FrameworkElement)window.Content;
             Check(window.FindName("NavAbout") is RadioButton, language.Code + " About is a separate sidebar entry");
             var buttons = Categories.Select(category => (RadioButton)window.FindName("Nav" + category)).ToArray();
@@ -242,6 +248,8 @@ internal static class SettingsOrganizationChecks
             {
                 Select(window, category);
                 Save(window, Path.Combine(directory, language.Code + "-" + category + ".png"));
+                if (language.Code == "zh-CN" && category == "Display")
+                    Save(window, Path.Combine(directory, "zh-CN-Display-125.png"), 120);
                 if (category == "Display" || category == "Application")
                 {
                     ((Expander)window.FindName(category == "Display" ? "AdvancedOverlaySettings" : "ApplicationDetails")).IsExpanded = true;
@@ -255,9 +263,9 @@ internal static class SettingsOrganizationChecks
         }
     }
 
-    private static void Save(SettingsWindow window, string path)
+    private static void Save(SettingsWindow window, string path, int dpi = 96)
     {
-        var bitmap = new RenderTargetBitmap(960, 720, 96, 96, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap(960 * dpi / 96, 720 * dpi / 96, dpi, dpi, PixelFormats.Pbgra32);
         bitmap.Render((FrameworkElement)window.Content);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));

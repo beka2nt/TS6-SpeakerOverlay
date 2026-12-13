@@ -6,9 +6,9 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 ![Windows x64](https://img.shields.io/badge/Windows-x64-168F76)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
-![Source version](https://img.shields.io/badge/source-v1.8.1-168F76)
+![Source version](https://img.shields.io/badge/source-v1.8.2-168F76)
 
-当前源码版本为 **1.8.1**。下载链接指向 GitHub Releases 中最新的已发布版本；也可以按下方说明构建当前源码。
+当前源码版本为 **1.8.2**。下载链接指向 GitHub Releases 中最新的已发布版本；也可以按下方说明构建当前源码。
 
 本次界面精修参考 unslop 的小范围流程，保留原生 WPF/WinForms 实现与既有功能；[设计记录与署名](docs/ui-polish.md)。
 
@@ -138,6 +138,8 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 先查看“连接”页的诊断提示，确认 TeamSpeak 正在运行、远程应用接口已启用，并已允许悬浮窗连接。自动识别会跟随 TS 的有效监听；也可切换手动模式填写相同端口。v1.7.4 起通过 WebSocket 心跳判断连接，不再把频道静默视为断线。
 
+若提示 Windows 已保留端口，请在 TS 更换远程应用端口并重新启用接口，然后在悬浮窗开启自动识别或填写相同端口。自动模式显示的是上次记忆的端口。
+
 若提示 TS 正在运行但没有远程应用监听，自动识别无法修复 TS 自身绑定失败。Windows 保留端口等情况仍需在 TS 内改用可用端口并重新启用接口，悬浮窗随后自动跟随。软件不会修改 TS 设置、Windows 保留端口或防火墙。名单未更新时可点击“刷新状态”。断线时会立即重新连接，已连接时会先请求名单，连续两次没有回复后再重连。“重新检测”也可重新检查端口。
 
 **说话模式下找不到拖动位置**
@@ -150,9 +152,10 @@ TeamSpeak 6 的 Windows 语音悬浮窗，查看当前频道成员与发言状�
 
 ## 从源码构建
 
-在 Windows 上安装 .NET 10 SDK，在仓库根目录运行：
+在 Windows 上安装 .NET 10 SDK，在仓库根目录运行以下命令。第一步从小米官网下载并校验 [MiSans 字体](https://hyperos.mi.com/font/download)，已安装的应用内含字体。
 
 ```powershell
+./Get-MiSans.ps1
 dotnet restore TS6-SpeakerOverlay/TS6-SpeakerOverlay.csproj
 dotnet build TS6-SpeakerOverlay/TS6-SpeakerOverlay.csproj -c Release
 dotnet run --project TS6-SpeakerOverlay/TS6-SpeakerOverlay.csproj
@@ -176,12 +179,13 @@ dotnet run --project tests/TS6-SpeakerOverlay.RegressionTests/TS6-SpeakerOverlay
 
 还会验证更新请求、数字版本比较、网络失败和取消处理、下载链接来源、七种语言资源与占位符、语言入口位置，以及 100% / 125% / 150% / 200% DPI 下的托盘布局。
 
-当前共有 **983 项离线回归检查**，包括真实但不可见窗口的定位与 Shift 锁轴、七种语言及对应国旗、字体搜索与样式预览、双成员实时预览、共享样式、日志搜索，以及模拟 Remote Apps 服务的静默心跳、断线重连、启动后进服、主动断服清理和退出停止重试。托盘与稳定性检查涵盖单击与双击、`Ctrl+L`/重置锁定同步、防抖并发配置保存、画刷冻结缓存、说话者置顶与人数上限折叠、通知上限控制、多进程发现隔离与非 UI 线程归属校验。端口检查涵盖原生 IPv4/IPv6 监听、进程身份及归属、共享端口冲突、授权拒绝、旧连接迟到事件及密钥保存、即时切换与配置保存。测试不连接真实 TeamSpeak，也不读取其授权密钥，并已在 GitHub Actions 的 `push` / `pull_request` 与发布标签流程中自动运行。
+当前共有 **1003 项离线回归检查**，包括真实但不可见窗口的定位与 Shift 锁轴、七种语言及对应国旗、字体搜索与样式预览、双成员实时预览、共享样式、日志搜索，以及模拟 Remote Apps 服务的静默心跳、断线重连、启动后进服、主动断服清理和退出停止重试。托盘与稳定性检查涵盖单击与双击、`Ctrl+L`/重置锁定同步、防抖并发配置保存、画刷冻结缓存、说话者置顶与人数上限折叠、通知上限控制、多进程发现隔离与非 UI 线程归属校验。端口检查涵盖原生 IPv4/IPv6 监听、进程身份及归属、共享端口冲突、授权拒绝、旧连接迟到事件及密钥保存、即时切换与配置保存。测试不连接真实 TeamSpeak，也不读取其授权密钥，并已在 GitHub Actions 的 `push` / `pull_request` 与发布标签流程中自动运行。
 
 ## 更新记录
 
 | 版本 | 更新 |
 | --- | --- |
+| 1.8.2 | 新增 Windows 保留端口提示。中文设置采用 MiSans，启用 ClearType、14 号正文和 Windows 11 原生圆角。 |
 | 1.8.1 | 设置改为五项左侧导航，端口选项直接显示，软件更新移入「关于」，七种语言显示国旗。 |
 | 1.8.0 | 声量条律动、仅头像横排 HUD、说话者置顶与人数上限折叠；双成员实时预览、色块选中态、字体样式预览与日志搜索；全局快捷键（`Ctrl+Alt+L` / `Ctrl+Alt+H`）、防 `Alt+Tab`/防抢焦、防抖配置持久化与全面稳定性加固。 |
 | 1.7.6 | 自动识别和记忆远程应用端口，进服后自动同步名单，手动刷新可重连；托盘单击切换拖动，双击打开或唤回设置。 |
@@ -204,7 +208,9 @@ dotnet run --project tests/TS6-SpeakerOverlay.RegressionTests/TS6-SpeakerOverlay
 
 ## English
 
-TS6 Speaker Overlay is a Windows x64 voice overlay for TeamSpeak 6. The current source version is **1.8.1**.
+TS6 Speaker Overlay is a Windows x64 voice overlay for TeamSpeak 6. The current source version is **1.8.2**.
+
+Version 1.8.2 identifies Windows-reserved TCP ports and uses ClearType with MiSans in Chinese settings. To build from source, run the font setup script below the Chinese build heading first.
 
 Version 1.8.1 puts settings in five sidebar sections: Overlay, Connection, Notifications, App, and About. Port controls are visible on the Connection page, and updates live under About. The language selector in the sidebar shows a flag alongside each native name.
 

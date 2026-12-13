@@ -43,6 +43,11 @@ internal static class Program
                 Console.WriteLine($"PASS: {ProcessIdentityChecks.Run()} process identity checks.");
                 return 0;
             }
+            if (args.Length == 3 && args[0] == "--preview-port-diagnostic")
+            {
+                AutoPortSettingsChecks.RenderPortDiagnostic(int.Parse(args[1]), args[2]);
+                return 0;
+            }
             if (args.Length == 2 && args[0] == "--preview-auto-port")
             {
                 AutoPortSettingsChecks.RenderPreviews(args[1]);

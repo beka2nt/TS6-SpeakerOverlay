@@ -8,14 +8,12 @@
         MinWidth="880" MinHeight="660"
         WindowStyle="None"
         ResizeMode="NoResize"
-        AllowsTransparency="True"
-        Background="Transparent"
+        AllowsTransparency="False"
+        Background="White"
+        RenderOptions.ClearTypeHint="Enabled"
         WindowStartupLocation="CenterScreen"
-        FontFamily="{DynamicResource UtilityFont}"
-        FontSize="13"
-        UseLayoutRounding="True"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType">
+        FontSize="14"
+        UseLayoutRounding="True">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -151,7 +149,7 @@
         <Style x:Key="ModernComboBox" TargetType="ComboBox">
             <Setter Property="Height" Value="42"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="ItemContainerStyle" Value="{StaticResource ModernComboBoxItem}"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -229,7 +227,7 @@
 
         <Style x:Key="ToggleSwitch" TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
@@ -319,6 +317,7 @@
         <Geometry x:Key="AboutNavIcon">M10,2 A8,8 0 1 1 10,18 A8,8 0 1 1 10,2 Z M10,6.2 V6.5 M10,9 V14</Geometry>
 
         <Style x:Key="SettingsPageTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="FontFamily" Value="{Binding FontFamily, RelativeSource={RelativeSource AncestorType=Window}}"/>
             <Setter Property="FontSize" Value="24"/>
         </Style>
         <SolidColorBrush x:Key="SettingsTintBrush" Color="#F4F7F5"/>
@@ -326,8 +325,8 @@
 
         <Style x:Key="CategoryButton" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
             <Setter Property="MinHeight" Value="42"/>
@@ -361,6 +360,7 @@
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="CategoryShell" Property="Background" Value="#E5F1EA"/>
                                 <Setter TargetName="SelectionMark" Property="Visibility" Value="Visible"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter Property="Foreground" Value="#146A55"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
@@ -420,8 +420,22 @@
         </Style>
         </ResourceDictionary>
     </Window.Resources>
+    <Window.Style>
+        <Style TargetType="Window">
+            <Setter Property="FontFamily" Value="{DynamicResource UtilityFont}"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Config.Language}" Value="zh-CN">
+                    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+                    <Setter Property="TextOptions.TextHintingMode" Value="Fixed"/>
+                    <Setter Property="FontFamily" Value="pack://application:,,,/TS6-SpeakerOverlay;component/Resources/Fonts/#MiSans, Microsoft YaHei UI, Segoe UI"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Style>
 
-    <Border Background="#FFFFFF" BorderBrush="#CBD6D1" BorderThickness="1" CornerRadius="18">
+    <Border Background="#FFFFFF" BorderBrush="#CBD6D1" BorderThickness="1">
         <Grid ClipToBounds="True">
             <Grid.RowDefinitions>
                 <RowDefinition Height="56"/>
@@ -429,7 +443,7 @@
                 <RowDefinition Height="52"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Background="{StaticResource SurfaceRaisedBrush}" CornerRadius="18,18,0,0"
+            <Border Grid.Row="0" Background="{StaticResource SurfaceRaisedBrush}"
                     BorderBrush="{StaticResource SettingsDividerBrush}" BorderThickness="0,0,0,1" MouseDown="TitleBar_MouseDown">
                 <Grid Margin="22,0,18,0">
                     <Grid.ColumnDefinitions>
@@ -445,7 +459,6 @@
                         </Grid>
                     </Border>
                     <TextBlock Grid.Column="1" Text="{DynamicResource Lang_Settings_Title}"
-                               FontFamily="Segoe UI Variable Display, Microsoft YaHei UI, Segoe UI"
                                FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <Button Grid.Column="2" Content="×" Style="{StaticResource CloseButton}"
                             Click="BtnClose_Click" ToolTip="{DynamicResource Lang_Close}" VerticalAlignment="Center"/>
@@ -455,7 +468,7 @@
 
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="176"/>
+                    <ColumnDefinition Width="188"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
@@ -782,7 +795,17 @@
                     Visibility="{Binding IsChecked, ElementName=NavConnection, Converter={StaticResource BooleanVisibility}}">
                     <StackPanel x:Name="ConnectionSettings" Margin="28,26,24,24">
                         <TextBlock Text="{DynamicResource Lang_ConnectionSettings}" Style="{StaticResource SettingsPageTitle}"/>
-                        <Border Background="{StaticResource SettingsTintBrush}" CornerRadius="10" Padding="16" Margin="0,16,0,16">
+                        <Border CornerRadius="10" Padding="16" Margin="0,16,0,16">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource SettingsTintBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPortReserved}" Value="True">
+                                            <Setter Property="Background" Value="#FFF3DC"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <DockPanel LastChildFill="True">
                                 <Button x:Name="ConnectionRefreshButton" DockPanel.Dock="Right" Click="BtnRefresh_Click"
                                         Margin="16,0,0,0" VerticalAlignment="Center">
@@ -802,6 +825,9 @@
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                                             <Setter Property="Text" Value="{Binding PortDetectionStatusText}"/>
                                             <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPortReserved}" Value="True">
+                                                    <Setter Property="Foreground" Value="#834400"/>
+                                                </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsConnected}" Value="True">
                                                     <Setter Property="Text" Value="{Binding ConnectionStatus}"/>
                                                 </DataTrigger>
@@ -872,7 +898,17 @@
                             <TextBlock Text="{DynamicResource Lang_Port_Active}" Style="{StaticResource SettingLabel}"/>
                             <TextBlock x:Name="ActiveRemoteAppPortText" Text="{Binding ActiveRemoteAppPort, TargetNullValue=—}" Style="{StaticResource ValueLabel}"/>
                         </Grid>
-                        <TextBlock x:Name="PortDetectionStatus" Text="{Binding PortDetectionStatusText}" Style="{StaticResource SectionDescription}" Margin="0,0,0,12"/>
+                        <TextBlock x:Name="PortDetectionStatus" Text="{Binding PortDetectionStatusText}" Margin="0,0,0,12">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource SectionDescription}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPortReserved}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <Button x:Name="DetectRemoteAppButton" Content="{DynamicResource Lang_Port_Detect}"
                                 Command="{Binding DetectRemoteAppCommand}" Style="{StaticResource QuietButton}"
                                 HorizontalAlignment="Left"/>
@@ -949,13 +985,14 @@
                         <TextBlock Text="{DynamicResource Lang_Settings_About}" Style="{StaticResource SettingsPageTitle}"/>
                         <StackPanel Margin="0,18,0,0">
                             <TextBlock Text="TS6 Speaker Overlay" Style="{StaticResource SettingLabel}" FontSize="16"/>
+                            <TextBlock Text="{DynamicResource Lang_MiSansCredit}" Style="{StaticResource SectionDescription}" Margin="0,4,0,0"/>
                             <TextBlock Text="{Binding CurrentVersion, StringFormat=v{0}}" Style="{StaticResource SectionDescription}"
                                        Margin="0,4,0,0"/>
                         </StackPanel>
                         <Border Height="1" Background="#DDE5E1" Margin="0,20,0,16"/>
                         <TextBlock Text="{DynamicResource Lang_Update_Title}" Style="{StaticResource SettingLabel}"/>
                         <TextBlock Text="{DynamicResource Lang_Update_Description}" Style="{StaticResource SectionDescription}" Margin="0,4,0,9"/>
-                        <TextBlock Text="{Binding UpdateStatusText}" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding UpdateStatusText}" FontSize="14" FontWeight="SemiBold"
                             Foreground="#147D64" TextWrapping="Wrap" Margin="0,0,0,10"/>
                         <WrapPanel>
                             <Button Content="{DynamicResource Lang_Update_Check}" Style="{StaticResource QuietButton}"
@@ -974,7 +1011,7 @@
                         <Border Background="{StaticResource SettingsTintBrush}" BorderBrush="{StaticResource SettingsDividerBrush}"
                                 BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,27,24,24" VerticalAlignment="Top">
                             <StackPanel>
-                                <TextBlock Text="{DynamicResource Lang_LivePreview}" FontSize="13" FontWeight="SemiBold"
+                                <TextBlock Text="{DynamicResource Lang_LivePreview}" FontSize="14" FontWeight="SemiBold"
                                            Foreground="{StaticResource MutedBrush}"/>
                                 <Border Background="#142A31" CornerRadius="9" Padding="10" Height="144" Margin="0,10,0,0">
                                     <StackPanel VerticalAlignment="{Binding Config.UserListAlignment}">
@@ -1220,7 +1257,7 @@
                 </Border>
             </Grid>
 
-            <Border Grid.Row="2" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource SettingsDividerBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,18,18">
+            <Border Grid.Row="2" Background="{StaticResource SurfaceRaisedBrush}" BorderBrush="{StaticResource SettingsDividerBrush}" BorderThickness="0,1,0,0">
                 <DockPanel Margin="22,0">
                     <Button DockPanel.Dock="Right" Content="{DynamicResource Lang_Save}" Style="{StaticResource PrimaryButton}"
                             Click="BtnSave_Click" Margin="16,0,0,0"/>

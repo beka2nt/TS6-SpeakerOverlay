@@ -90,6 +90,7 @@ namespace TS6_SpeakerOverlay.ViewModels
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(PortDetectionStatusText))]
         private int? _activeRemoteAppPort;
+        public bool IsPortReserved => _portState == Ts6PortState.PortReserved;
         public string PortDetectionStatusText => _connectionManager == null
             ? LanguageHelper.GetString(IsConnected ? "Lang_Status_Connected" : "Lang_Status_RemoteUnavailable")
             : _portState switch
@@ -98,6 +99,9 @@ namespace TS6_SpeakerOverlay.ViewModels
                 Ts6PortState.Searching => LanguageHelper.GetString("Lang_Port_Searching"),
                 Ts6PortState.Connecting => LanguageHelper.GetString("Lang_Port_Connecting"),
                 Ts6PortState.Connected => string.Format(LanguageHelper.GetString("Lang_Port_Connected"), ActiveRemoteAppPort?.ToString() ?? "—"),
+                Ts6PortState.PortReserved => string.Format(LanguageHelper.GetString(
+                    Config.AutoDetectRemoteAppPort ? "Lang_Port_ReservedRemembered" : "Lang_Port_Reserved"),
+                    Config.RemoteAppPort, _connectionManager.ReservedFamilies),
                 Ts6PortState.NoRemoteAppListener => LanguageHelper.GetString("Lang_Port_NoListener"),
                 Ts6PortState.AmbiguousCandidates => LanguageHelper.GetString("Lang_Port_Ambiguous"),
                 Ts6PortState.AuthorizationRequired => LanguageHelper.GetString("Lang_Port_Authorization"),
@@ -113,6 +117,7 @@ namespace TS6_SpeakerOverlay.ViewModels
         {
             if (_isDisposed) return;
             _portState = state;
+            OnPropertyChanged(nameof(IsPortReserved));
             ActiveRemoteAppPort = _connectionManager?.ActivePort;
             OnPropertyChanged(nameof(PortDetectionStatusText));
             if (!IsConnected && state != Ts6PortState.Connected) ConnectionStatus = PortDetectionStatusText;
@@ -204,7 +209,7 @@ namespace TS6_SpeakerOverlay.ViewModels
 
             _tsService = service ?? new Ts6ConnectionManager(new WindowsTs6PortDiscovery(),
                 endpoint => new Ts6Service(endpoint, true, false), Config.AutoDetectRemoteAppPort, Config.RemoteAppPort,
-                dispatch: DispatchOnUi);
+                dispatch: DispatchOnUi, inspectReservation: new WindowsPortReservations().InspectAsync);
             _connectionManager = _tsService as Ts6ConnectionManager;
             if (_connectionManager != null)
             {

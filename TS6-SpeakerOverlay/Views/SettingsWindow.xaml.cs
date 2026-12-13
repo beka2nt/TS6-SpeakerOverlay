@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Windows;
 using System.Windows.Controls; // 需要引用 ComboBox
 using System.Windows.Input;
@@ -22,6 +24,21 @@ namespace TS6_SpeakerOverlay.Views
             PreviewKeyDown += SettingsWindow_PreviewKeyDown;
             _isInitialized = true;
         }
+
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) return;
+
+            const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+            const int DWMWCP_ROUND = 2;
+            int preference = DWMWCP_ROUND;
+            DwmSetWindowAttribute(new WindowInteropHelper(this).Handle,
+                DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+        }
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 
         private void SettingsWindow_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {

@@ -162,4 +162,7 @@
     <s:String x:Key="Lang_Settings_Advanced">Дополнительные настройки</s:String>
     <s:String x:Key="Lang_Settings_Reconnect">Переподключиться</s:String>
     <s:String x:Key="Lang_Settings_RefreshRoster">Обновить список</s:String>
+    <s:String x:Key="Lang_Port_Reserved">Windows зарезервировала порт {0} ({1}). Измените порт в TS и здесь или включите автоопределение.</s:String>
+    <s:String x:Key="Lang_Port_ReservedRemembered">Windows зарезервировала сохранённый порт {0} ({1}). Если TS ещё использует {0}, смените порт и повторите поиск.</s:String>
+    <s:String x:Key="Lang_MiSansCredit">Китайский интерфейс: шрифт MiSans от Xiaomi</s:String>
 </ResourceDictionary>

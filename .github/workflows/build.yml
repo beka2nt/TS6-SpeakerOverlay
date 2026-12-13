@@ -28,6 +28,9 @@ jobs:
       with:
         dotnet-version: '10.0.x' # 使用 .NET 10
 
+    - name: Fetch verified MiSans fonts
+      run: ./Get-MiSans.ps1
+
     - name: Restore dependencies
       run: dotnet restore ./TS6-SpeakerOverlay.slnx
 

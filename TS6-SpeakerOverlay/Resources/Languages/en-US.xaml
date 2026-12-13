@@ -164,4 +164,7 @@
     <s:String x:Key="Lang_Settings_Advanced">Advanced settings</s:String>
     <s:String x:Key="Lang_Settings_Reconnect">Reconnect</s:String>
     <s:String x:Key="Lang_Settings_RefreshRoster">Refresh roster</s:String>
+    <s:String x:Key="Lang_Port_Reserved">Windows has reserved port {0} ({1}). Change the port in TS, then match it here or enable automatic detection.</s:String>
+    <s:String x:Key="Lang_Port_ReservedRemembered">Windows has reserved the remembered port {0} ({1}). If TS still uses {0}, change the port and detect again.</s:String>
+    <s:String x:Key="Lang_MiSansCredit">Chinese interface typeface: MiSans by Xiaomi</s:String>
 </ResourceDictionary>
