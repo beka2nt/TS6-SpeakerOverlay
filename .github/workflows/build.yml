@@ -9,7 +9,7 @@ on:
       - main
       - dev
     tags:
-      - "v*" # 版本标签触发构建与发布
+      - "v1.*" # 仅 1.x 发布 .NET 应用
   pull_request:
     branches:
       - main
