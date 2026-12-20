@@ -61,7 +61,7 @@ unsafe fn publisher(path: &[u16]) -> bool {
     WinVerifyTrust(INVALID_HANDLE_VALUE, &mut policy, (&raw mut data).cast());
     ok
 }
-unsafe fn trusted() -> Result<HashSet<u32>, ()> {
+pub(crate) unsafe fn trusted() -> Result<HashSet<u32>, ()> {
     let mut current = 0;
     if ProcessIdToSessionId(GetCurrentProcessId(), &mut current) == 0 {
         return Err(());

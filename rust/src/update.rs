@@ -27,7 +27,7 @@ impl Drop for Handle {
 }
 unsafe fn fetch() -> Reply {
     let session = Handle::new(WinHttpOpen(
-        w!("TS6-SpeakerOverlay/2.0.0"),
+        w!("TS6-SpeakerOverlay/2.0.1"),
         WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
         null(),
         null(),
@@ -159,6 +159,6 @@ mod tests {
         v["html_url"] = json!("https://example.com");
         assert!(parse(v).is_err());
         assert!(version("2.10.0") > version("2.9.0"));
-        assert_eq!(version("2.0.0-beta"), None);
+        assert_eq!(version("2.0.1-beta"), None);
     }
 }

@@ -1,10 +1,19 @@
 # TS6 Speaker Overlay
 
-**v2.0.0 · Rust 重构** ｜ Windows x64 ｜ [English](#english) ｜ [反馈问题](https://github.com/beka2nt/TS6-SpeakerOverlay/issues)
+**v2.0.1 · Rust 重构** ｜ Windows x64 ｜ [English](#english) ｜ [反馈问题](https://github.com/beka2nt/TS6-SpeakerOverlay/issues)
 
-在游戏中查看 TeamSpeak 6 当前频道的成员和说话者。2.0.0 使用 Rust 和 Windows 原生 API 重构悬浮窗、设置界面和连接管理，无需安装 .NET 运行时。
+在游戏中查看 TeamSpeak 6 当前频道的成员和说话者。2.x 使用 Rust 和 Windows 原生 API 重构悬浮窗、设置界面和连接管理，无需安装 .NET 运行时。
 
-[下载完整 ZIP（含 MiSans 字体）](https://github.com/beka2nt/TS6-SpeakerOverlay/releases/download/v2.0.0/TS6-SpeakerOverlay-v2.0.0.zip) · [下载单文件 EXE](https://github.com/beka2nt/TS6-SpeakerOverlay/releases/download/v2.0.0/TS6-SpeakerOverlay.exe) · [版本说明](https://github.com/beka2nt/TS6-SpeakerOverlay/releases/tag/v2.0.0)
+[下载完整 ZIP（含 MiSans 字体）](https://github.com/beka2nt/TS6-SpeakerOverlay/releases/download/v2.0.1/TS6-SpeakerOverlay-v2.0.1.zip) · [下载单文件 EXE](https://github.com/beka2nt/TS6-SpeakerOverlay/releases/download/v2.0.1/TS6-SpeakerOverlay.exe) · [版本说明](https://github.com/beka2nt/TS6-SpeakerOverlay/releases/tag/v2.0.1)
+
+## v2.0.1 · 实时音量柱与边缘平滑
+
+- 说话时，三根音量柱根据 TeamSpeak 音频会话的实时峰值起伏，以不同速度上升和回落。
+- 自己说话时使用 TeamSpeak 麦克风会话的峰值。其他成员使用 TeamSpeak 播放会话的峰值，多人同时发言时共用混合音量。
+- 没有可用读数时显示静态短柱。演示模式保留模拟动画。程序不录音，不保存音频。
+- 改进头像圆边、昵称和通知文字的抗锯齿效果，仅对有内容的区域进行自适应超采样。
+
+从 2.0.0 升级时，先从托盘退出旧版，再解压 ZIP 并启动新程序。原有 Rust 配置和授权可以沿用。完整 ZIP 含 MiSans 字体，单文件 EXE 可使用系统字体。
 
 ## 第一次使用
 
@@ -38,6 +47,8 @@ Rust 版使用独立目录 `%LOCALAPPDATA%\TS6-SpeakerOverlay-Rust` 存放设置
 
 ## English
 
-**v2.0.0 is a native Rust rewrite for Windows x64.** It shows TeamSpeak 6 channel members and active speakers without requiring a .NET runtime.
+**v2.0.1 · Native Rust overlay for Windows x64.** It shows TeamSpeak 6 channel members and active speakers without requiring a .NET runtime.
 
-[Download the ZIP](https://github.com/beka2nt/TS6-SpeakerOverlay/releases/download/v2.0.0/TS6-SpeakerOverlay-v2.0.0.zip), extract it with the fonts folder and run the EXE. Exit any older instance first. Join a voice channel, enable Remote Apps in TeamSpeak and approve TS6 Speaker Overlay Rust. Version 2 uses separate settings and requires a new authorization. Double-click the tray icon for settings. Replay the connection guide under About.
+Version 2.0.1 smooths avatar and text edges. The bars follow TeamSpeak session peaks. Your own voice uses the microphone session, while remote speakers share the mixed playback level. No audio is recorded. The bars stay short when readings are unavailable.
+
+[Download the ZIP](https://github.com/beka2nt/TS6-SpeakerOverlay/releases/download/v2.0.1/TS6-SpeakerOverlay-v2.0.1.zip), extract it with the fonts folder and run the EXE. Exit any older instance first. Join a voice channel, enable Remote Apps in TeamSpeak and approve TS6 Speaker Overlay Rust. Version 2 uses separate settings and requires a new authorization. Double-click the tray icon for settings. Replay the connection guide under About.

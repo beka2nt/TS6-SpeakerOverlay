@@ -19,8 +19,8 @@ public class OverlayProbe {
 }
 "@
 
-if([OverlayProbe]::FindWindowEx(0,0,'TS6RustOverlay','TS6 Speaker Overlay 2.0.0 test') -ne [intptr]::Zero){throw "Close the existing sandbox test instance first"}
-$exe=(Resolve-Path dist/illustrated/TS6-SpeakerOverlay.exe).Path
+if([OverlayProbe]::FindWindowEx(0,0,'TS6RustOverlay','TS6 Speaker Overlay 2.0.1 test') -ne [intptr]::Zero){throw "Close the existing sandbox test instance first"}
+$exe=(Resolve-Path dist/v2.0.1/TS6-SpeakerOverlay.exe).Path
 (Get-Item $exe).VersionInfo.FileVersion
 (Get-Item $exe).Length
 
@@ -37,7 +37,7 @@ function Get-GuideWindow{
 foreach($pass in 1..2){
 $proc=[Diagnostics.Process]::Start($exe,'--sandbox --demo --test-first-run')
 Start-Sleep -Milliseconds 950
-$hw=[OverlayProbe]::FindWindowEx(0,0,'TS6RustOverlay','TS6 Speaker Overlay 2.0.0 test')
+$hw=[OverlayProbe]::FindWindowEx(0,0,'TS6RustOverlay','TS6 Speaker Overlay 2.0.1 test')
 $owner=0;[void][OverlayProbe]::GetWindowThreadProcessId($hw,[ref]$owner)
 if($owner -ne $proc.Id){throw 'wrong pid'}
 try{

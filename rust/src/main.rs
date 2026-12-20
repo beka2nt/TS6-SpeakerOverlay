@@ -1,4 +1,5 @@
 #![windows_subsystem = "windows"]
+mod audio;
 mod config;
 mod discovery;
 mod live;
@@ -238,6 +239,7 @@ fn redraw() {
             SetTimer(hwnd(), 8, 42, None);
         } else {
             KillTimer(hwnd(), 8);
+            audio::tick();
         }
         settings::refresh()
     }
@@ -603,6 +605,7 @@ unsafe extern "system" fn wnd(h: HWND, m: u32, a: usize, b: isize) -> isize {
                 flush()
             }
             8 => {
+                audio::tick();
                 if animate() {
                     if app(|s| !s.notes.is_empty() || !s.linger.is_empty()) || !overlay::pulse(h) {
                         overlay::layout(h)
@@ -694,9 +697,9 @@ fn main() {
             },
         );
         let title = if sandbox() {
-            w!("TS6 Speaker Overlay 2.0.0 test")
+            w!("TS6 Speaker Overlay 2.0.1 test")
         } else {
-            w!("TS6 Speaker Overlay 2.0.0")
+            w!("TS6 Speaker Overlay 2.0.1")
         };
         if !_mutex.is_null() && GetLastError() == ERROR_ALREADY_EXISTS {
             let other = FindWindowW(CLASS, title);
@@ -780,7 +783,7 @@ fn main() {
         if !sandbox() && !demo() {
             SetTimer(h, 6, 800, None);
         }
-        log("Starting TS6 Speaker Overlay 2.0.0");
+        log("Starting TS6 Speaker Overlay 2.0.1");
         if first {
             shell::fonts();
             settings::intro();

@@ -9,6 +9,7 @@ pub struct Row {
     pub id: String,
     pub name: String,
     pub talking: bool,
+    pub local: bool,
     pub muted: bool,
     pub output_muted: bool,
     pub away: bool,
@@ -85,6 +86,7 @@ impl Server {
                     } else {
                         name
                     },
+                    local: cid == self.me,
                     talking: flag(&p["flagTalking"]),
                     muted: flag(&p["inputMuted"]),
                     output_muted: flag(&p["outputMuted"]),
@@ -375,6 +377,8 @@ mod tests {
         r.event(&json!({"type":"talkStatusChanged","payload":{"connectionId":7,"clientId":2,"status":1}}));
         r.snapshot(&data).unwrap();
         assert_eq!(r.frame(7).rows.len(), 2);
+        assert_eq!(r.frame(7).rows.iter().filter(|u| u.local).count(), 1);
+        assert!(r.frame(7).rows.iter().any(|u| u.local && u.name == "我"));
         assert!(r.frame(7).rows.iter().any(|u| u.talking));
         r.event(&json!({"type":"connectStatusChanged","payload":{"connectionId":7,"status":0}}));
         assert!(r.frame(7).rows.is_empty())

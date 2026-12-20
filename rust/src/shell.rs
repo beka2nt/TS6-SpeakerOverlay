@@ -146,7 +146,7 @@ pub unsafe fn tray(h: HWND, op: u32) -> bool {
     } else {
         "Lang_Tray_StatusUnlocked"
     });
-    let tip = wide(&format!("TS6 Speaker Overlay 2.0.0 · {state}"));
+    let tip = wide(&format!("TS6 Speaker Overlay 2.0.1 · {state}"));
     let len = tip.len().min(127);
     n.szTip[..len].copy_from_slice(&tip[..len]);
     Shell_NotifyIconW(op, &n) != 0
@@ -154,7 +154,7 @@ pub unsafe fn tray(h: HWND, op: u32) -> bool {
 fn items() -> Vec<(usize, String)> {
     let locked = get("IsLocked") == true;
     vec![
-        (9, "TS6 Speaker Overlay   ·   2.0.0".into()),
+        (9, "TS6 Speaker Overlay   ·   2.0.1".into()),
         (10, get("Status").as_str().unwrap_or("").to_owned()),
         (1, tr("Lang_Tray_Settings")),
         (

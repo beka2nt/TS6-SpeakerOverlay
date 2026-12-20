@@ -19,8 +19,8 @@ public class OverlayProbe {
 }
 "@
 
-if([OverlayProbe]::FindWindowEx(0,0,'TS6RustOverlay','TS6 Speaker Overlay 2.0.0 test') -ne [intptr]::Zero){throw "Close the existing sandbox test instance first"}
-$exe=(Resolve-Path dist/illustrated/TS6-SpeakerOverlay.exe).Path
+if([OverlayProbe]::FindWindowEx(0,0,'TS6RustOverlay','TS6 Speaker Overlay 2.0.1 test') -ne [intptr]::Zero){throw "Close the existing sandbox test instance first"}
+$exe=(Resolve-Path dist/v2.0.1/TS6-SpeakerOverlay.exe).Path
 (Get-Item $exe).VersionInfo.FileVersion
 (Get-Item $exe).Length
 foreach($i in 1..5){
@@ -29,7 +29,7 @@ foreach($i in 1..5){
  try{
  $hw=[intptr]::Zero
  do{
- $hw=[OverlayProbe]::FindWindowEx(0,$hw,'TS6RustOverlay','TS6 Speaker Overlay 2.0.0 test')
+ $hw=[OverlayProbe]::FindWindowEx(0,$hw,'TS6RustOverlay','TS6 Speaker Overlay 2.0.1 test')
  if($hw -ne [intptr]::Zero){
  $owner=0
  [void][OverlayProbe]::GetWindowThreadProcessId($hw,[ref]$owner)
@@ -53,7 +53,7 @@ foreach($i in 1..5){
  }
 }
 
-$exe=(Resolve-Path dist/illustrated/TS6-SpeakerOverlay.exe).Path
+$exe=(Resolve-Path dist/v2.0.1/TS6-SpeakerOverlay.exe).Path
 (Get-Item $exe).VersionInfo.FileVersion
 (Get-Item $exe).Length
 foreach($i in 5..5){
@@ -62,7 +62,7 @@ foreach($i in 5..5){
  try{
  $hw=[intptr]::Zero
  do{
- $hw=[OverlayProbe]::FindWindowEx(0,$hw,'TS6RustOverlay','TS6 Speaker Overlay 2.0.0 test')
+ $hw=[OverlayProbe]::FindWindowEx(0,$hw,'TS6RustOverlay','TS6 Speaker Overlay 2.0.1 test')
  if($hw -ne [intptr]::Zero){
  $owner=0
  [void][OverlayProbe]::GetWindowThreadProcessId($hw,[ref]$owner)
@@ -133,7 +133,7 @@ $proc.Refresh()
  }
 }
 
-$exe=(Resolve-Path dist/illustrated/TS6-SpeakerOverlay.exe).Path
+$exe=(Resolve-Path dist/v2.0.1/TS6-SpeakerOverlay.exe).Path
 (Get-Item $exe).VersionInfo.FileVersion
 (Get-Item $exe).Length
 $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
@@ -145,7 +145,7 @@ foreach($i in 5..5){
  try{
  $hw=[intptr]::Zero
  do{
- $hw=[OverlayProbe]::FindWindowEx(0,$hw,'TS6RustOverlay','TS6 Speaker Overlay 2.0.0 test')
+ $hw=[OverlayProbe]::FindWindowEx(0,$hw,'TS6RustOverlay','TS6 Speaker Overlay 2.0.1 test')
  if($hw -ne [intptr]::Zero){
  $owner=0
  [void][OverlayProbe]::GetWindowThreadProcessId($hw,[ref]$owner)

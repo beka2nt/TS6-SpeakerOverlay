@@ -10,7 +10,7 @@ struct Surface {
     pixels: *mut u32,
     w: i32,
     h: i32,
-    meters: Vec<(i32, i32)>,
+    meters: Vec<(i32, i32, bool)>,
     color: u32,
     base: u32,
     scale: f32,
@@ -25,6 +25,15 @@ impl Drop for Surface {
     }
 }
 thread_local! {static SURFACE:RefCell<Option<Surface>>=const{RefCell::new(None)};}
+fn meter_levels(local: bool, t: f32) -> [f32; 3] {
+    if crate::demo() {
+        return std::array::from_fn(|i| {
+            [4., 8., 5.5][i] * (0.80 + 0.32 * (2. * t + 2. * i as f32).sin())
+        });
+    }
+    let env = crate::audio::bars(local);
+    std::array::from_fn(|i| 1.5 + env[i] * [5., 8., 6.5][i])
+}
 pub unsafe fn pulse(h: HWND) -> bool {
     SURFACE.with_borrow(|cache| {
         let Some(buf) = cache.as_ref() else {
@@ -35,16 +44,15 @@ pub unsafe fn pulse(h: HWND) -> bool {
             * std::f32::consts::TAU
             / 1000.;
         let px = |n: f32| (n * buf.scale).round() as i32;
-        for &(x, y) in &buf.meters {
+        for &(x, y, local) in &buf.meters {
+            let levels = meter_levels(local, t);
             for j in 0..3 {
                 let left = x + j * px(5.);
                 let right = left + px(3.).max(2);
                 if left < 0 || right > buf.w {
                     continue;
                 }
-                let half =
-                    px([4., 8., 5.5][j as usize] * (0.80 + 0.32 * (2. * t + 2. * j as f32).sin()))
-                        .max(1);
+                let half = px(levels[j as usize]).max(1);
                 for line in (y - px(10.)).max(0)..(y + px(10.)).min(buf.h) {
                     let idx = (line * buf.w) as usize;
                     let color = if (line - y).abs() < half {
@@ -322,6 +330,78 @@ pub(crate) unsafe fn init() {
         TOKEN.set(t);
     }
 }
+// Render in physical subpixels. Average premultiplied channels together so the
+// result stays valid for UpdateLayeredWindow, including fully transparent pixels.
+fn resolve<const N: usize>(src: &[u32], dst: &mut [u32], width: usize) {
+    const MASK: u32 = 0x00ff00ff;
+    let stride = width * N;
+    let shift = (N * N).trailing_zeros();
+    let bias = 0x00010001 * ((N * N / 2) as u32);
+    for (rows, out) in src
+        .chunks_exact(stride * N)
+        .zip(dst.chunks_exact_mut(width))
+    {
+        for (x, pixel) in out.iter_mut().enumerate() {
+            let (mut rb, mut ag) = (bias, bias);
+            for y in 0..N {
+                let start = y * stride + x * N;
+                for &p in &rows[start..start + N] {
+                    rb += p & MASK;
+                    ag += (p >> 8) & MASK;
+                }
+            }
+            *pixel = ((rb >> shift) & MASK) | (((ag >> shift) & MASK) << 8);
+        }
+    }
+}
+
+unsafe fn raster(dst: &mut [u32], w: i32, height: i32, mut scale: i32, paint: impl FnOnce(Canvas)) {
+    let mut samples = Vec::<u32>::new();
+    if scale > 1 {
+        let len = dst.len() * (scale * scale) as usize;
+        if samples.try_reserve_exact(len).is_ok() {
+            samples.resize(len, 0)
+        } else {
+            scale = 1
+        }
+    }
+    let data = if scale == 1 {
+        dst.as_mut_ptr()
+    } else {
+        samples.as_mut_ptr()
+    };
+    let mut bitmap = null_mut();
+    let mut g = null_mut();
+    if GdipCreateBitmapFromScan0(
+        w * scale,
+        height * scale,
+        w * scale * 4,
+        0x000e200b,
+        data.cast(),
+        &mut bitmap,
+    ) != 0
+    {
+        return;
+    }
+    if GdipGetImageGraphicsContext(bitmap.cast(), &mut g) == 0 {
+        GdipSetSmoothingMode(g, SmoothingModeAntiAlias);
+        GdipSetTextRenderingHint(g, TextRenderingHintAntiAliasGridFit);
+        if scale > 1 {
+            GdipScaleWorldTransform(g, scale as f32, scale as f32, MatrixOrderAppend);
+            GdipSetTextRenderingHint(g, TextRenderingHintAntiAlias);
+            GdipSetInterpolationMode(g, InterpolationModeHighQualityBicubic);
+        }
+        paint(Canvas(g));
+        GdipDeleteGraphics(g);
+    }
+    GdipDisposeImage(bitmap.cast());
+    match scale {
+        4 => resolve::<4>(&samples, dst, w as usize),
+        2 => resolve::<2>(&samples, dst, w as usize),
+        _ => {}
+    }
+}
+
 pub unsafe fn draw(h: HWND, point: POINT, w: i32, height: i32, s: f32) {
     init();
     if TOKEN.get() == 0 {
@@ -355,63 +435,73 @@ pub unsafe fn draw(h: HWND, point: POINT, w: i32, height: i32, s: f32) {
             .sum::<u32>();
     let fg = crate::config::foreground(bg);
     let mut stable = true;
-    let mut bitmap = null_mut();
-    let mut g = null_mut();
-    // PixelFormat32bppPARGB matches the premultiplied DIB expected by UpdateLayeredWindow.
-    if GdipCreateBitmapFromScan0(w, height, w * 4, 0x000e200b, bits.cast(), &mut bitmap) == 0 {
-        if GdipGetImageGraphicsContext(bitmap.cast(), &mut g) == 0 {
-            GdipSetSmoothingMode(g, SmoothingModeAntiAlias);
-            GdipSetTextRenderingHint(g, TextRenderingHintAntiAliasGridFit);
-            let c = Canvas(g);
-            let px = |n: f32| (n * s).round() as i32;
-            let phase = (windows_sys::Win32::System::SystemInformation::GetTickCount64() % 2000)
-                as f32
-                * std::f32::consts::TAU
-                / 1000.;
-            let users = crate::rows();
-            let notices = crate::notices();
-            let mode = num("AvatarDisplayMode", 0.) as i32;
-            let horizontal = mode == 3 && flag("HorizontalAvatarOnly");
-            let d = px(match mode {
-                1 => 10.,
-                2 => 0.,
-                _ => num("AvatarSize", 20.),
-            });
-            let size = px(num("FontSize", 14.));
-            let rh = d.max(if mode == 3 { 0 } else { size * 3 / 2 }) + px(14.);
-            let gap = px(num("ItemSpacing", 4.));
-            let rw = if mode == 3 {
-                rh
-            } else {
-                w.min(px(242.).max(size * 10))
-            };
-            let cols = if horizontal {
-                ((w + gap) / (rw + gap)).max(1)
-            } else {
-                1
-            };
-            let idle = users.is_empty() && flag("HasUsers") && flag("ShowOnlyTalking");
-            let show_status = users.is_empty() && (!idle || flag("KeepIdleVisible"));
-            let mut more = num("More", 0.) as usize;
-            let note_h = px(34.);
-            let ns = notices.len() as i32;
-            let drag = if flag("IsLocked") { 0 } else { px(31.) };
-            let mut space = height - note_h * ns - drag;
-            let mut count = users
-                .len()
-                .min(((space + gap) / (rh + gap)).max(0) as usize * cols as usize);
-            if more > 0 || count < users.len() {
-                space -= note_h;
-                count = count.min(((space + gap) / (rh + gap)).max(0) as usize * cols as usize)
-            }
-            more += users.len() - count;
-            let body = if show_status {
-                px(44.)
-            } else {
-                (count as i32 + cols - 1) / cols * (rh + gap)
-            };
-            let total = drag + body + note_h * (ns + (more > 0) as i32);
-            let mut y = anchor(0, height, total, 0, num("UserListAlignment", 0.) as i32).max(0);
+    let px = |n: f32| (n * s).round() as i32;
+    let phase = (windows_sys::Win32::System::SystemInformation::GetTickCount64() % 2000) as f32
+        * std::f32::consts::TAU
+        / 1000.;
+    let users = crate::rows();
+    let notices = crate::notices();
+    let mode = num("AvatarDisplayMode", 0.) as i32;
+    let horizontal = mode == 3 && flag("HorizontalAvatarOnly");
+    let d = px(match mode {
+        1 => 10.,
+        2 => 0.,
+        _ => num("AvatarSize", 20.),
+    });
+    let size = px(num("FontSize", 14.));
+    let rh = d.max(if mode == 3 { 0 } else { size * 3 / 2 }) + px(14.);
+    let gap = px(num("ItemSpacing", 4.));
+    let rw = if mode == 3 {
+        rh
+    } else {
+        w.min(px(242.).max(size * 10))
+    };
+    let cols = if horizontal {
+        ((w + gap) / (rw + gap)).max(1)
+    } else {
+        1
+    };
+    let idle = users.is_empty() && flag("HasUsers") && flag("ShowOnlyTalking");
+    let show_status = users.is_empty() && (!idle || flag("KeepIdleVisible"));
+    let mut more = num("More", 0.) as usize;
+    let note_h = px(34.);
+    let ns = notices.len() as i32;
+    let drag = if flag("IsLocked") { 0 } else { px(31.) };
+    let mut space = height - note_h * ns - drag;
+    let mut count = users
+        .len()
+        .min(((space + gap) / (rh + gap)).max(0) as usize * cols as usize);
+    if more > 0 || count < users.len() {
+        space -= note_h;
+        count = count.min(((space + gap) / (rh + gap)).max(0) as usize * cols as usize)
+    }
+    more += users.len() - count;
+    let body = if show_status {
+        px(44.)
+    } else {
+        (count as i32 + cols - 1) / cols * (rh + gap)
+    };
+    let total = drag + body + note_h * (ns + (more > 0) as i32);
+    let origin = anchor(0, height, total, 0, num("UserListAlignment", 0.) as i32).max(0);
+    // Leave transparent margins at native resolution. Retain a guard band for
+    // voice rings, rounded borders and antialiasing at the first and last row.
+    let pad = px(6.).max(2);
+    let offset = (origin - pad).clamp(0, height - 1);
+    let span = (origin + total + pad - offset).clamp(1, height - offset);
+    let mut y = origin - offset;
+    // Bound transient sample storage to 24 MiB on large multi-monitor layouts.
+    let len = w as usize * span as usize;
+    let factor = match len {
+        0..=393216 => 4,
+        393217..=1572864 => 2,
+        _ => 1,
+    };
+    raster(
+        std::slice::from_raw_parts_mut(bits.cast::<u32>().add(offset as usize * w as usize), len),
+        w,
+        span,
+        factor,
+        |c| {
             let align = num("UserListHorizontalAlignment", 0.) as i32;
             let face = get("NameFontFamily");
             let face = face.as_str().unwrap_or("Microsoft YaHei UI");
@@ -547,13 +637,11 @@ pub unsafe fn draw(h: HWND, point: POINT, w: i32, height: i32, s: f32) {
                     );
                     if power > 0. && !has_state {
                         if power == 1. {
-                            meters.push((x + rw - px(26.), top + rh / 2));
+                            meters.push((x + rw - px(26.), offset + top + rh / 2, u.local));
                             color = accent;
                         }
-                        for (j, v) in [8., 16., 11.].iter().enumerate() {
-                            let bar =
-                                px(*v * (0.8 + 0.32 * (phase * 2. + j as f32 * 2.).sin()) * power)
-                                    .max(1);
+                        for (j, v) in meter_levels(u.local, phase).iter().enumerate() {
+                            let bar = px(2. * *v * power).max(1);
                             c.round(
                                 x + rw - px(26.) + j as i32 * px(5.),
                                 top + (rh - bar) / 2,
@@ -606,10 +694,8 @@ pub unsafe fn draw(h: HWND, point: POINT, w: i32, height: i32, s: f32) {
                 );
                 y += note_h;
             }
-            GdipDeleteGraphics(g);
-        }
-        GdipDisposeImage(bitmap.cast());
-    }
+        },
+    );
     let blend = BLENDFUNCTION {
         BlendOp: 0,
         BlendFlags: 0,
@@ -659,4 +745,100 @@ pub unsafe fn draw(h: HWND, point: POINT, w: i32, height: i32, s: f32) {
             None
         }
     });
+}
+
+#[cfg(test)]
+mod quality {
+    use super::*;
+    #[test]
+    fn translucent_coverage() {
+        let mut out = [0; 2];
+        let mut src = [0u32; 32];
+        for row in src.chunks_mut(8) {
+            row[..2].fill(0xffffffff);
+            row[4..].fill(0x80402010)
+        }
+        resolve::<4>(&src, &mut out, 2);
+        assert_eq!(out, [0x80808080, 0x80402010]);
+    }
+    #[test]
+    fn avatar_and_text_edges() {
+        unsafe {
+            init();
+            let w = 240;
+            let h = 86;
+            let mut pixels = vec![0u32; (w * h) as usize];
+            for scale in [1, 2, 4] {
+                pixels.fill(0);
+                raster(&mut pixels, w, h, scale, |c| {
+                    assert!(c.image(
+                        concat!(env!("CARGO_MANIFEST_DIR"), "/guide/menu.jpg"),
+                        10,
+                        10,
+                        25
+                    ));
+                    c.text("DU1121", 40, 0, 190, 45, 19, 0xffffffff, "Segoe UI", false);
+                    c.text(
+                        "opop 已连接服务器",
+                        8,
+                        45,
+                        225,
+                        41,
+                        16,
+                        0xffffffff,
+                        "Microsoft YaHei UI",
+                        false,
+                    );
+                });
+                let partial = |a: usize, b: usize| {
+                    pixels
+                        .chunks_exact(w as usize)
+                        .take(45)
+                        .map(|row| {
+                            row[a..b]
+                                .iter()
+                                .filter(|&&p| (1..255).contains(&(p >> 24)))
+                                .count()
+                        })
+                        .sum::<usize>()
+                };
+                println!(
+                    "{scale}x: avatar {}, text {}",
+                    partial(0, 37),
+                    partial(40, 220)
+                );
+                if scale > 1 {
+                    assert!(partial(0, 37) > 35);
+                    assert!(partial(40, 220) > 90);
+                }
+                if std::env::var_os("TS6_RENDER_SAMPLE").is_some() {
+                    let mut bitmap = null_mut();
+                    for p in &mut pixels {
+                        let v = 16 * (255 - (*p >> 24)) / 255;
+                        *p = 0xff000000 | ((*p & 0xffffff) + v * 0x10101);
+                    }
+                    assert_eq!(
+                        GdipCreateBitmapFromScan0(
+                            w,
+                            h,
+                            w * 4,
+                            0x000e200b,
+                            pixels.as_mut_ptr().cast(),
+                            &mut bitmap
+                        ),
+                        0
+                    );
+                    let png =
+                        windows_sys::core::GUID::from_u128(0x557cf406_1a04_11d3_9a73_0000f81ef32e);
+                    let path = wide(&format!("target/edges-{scale}.png"));
+                    assert_eq!(
+                        GdipSaveImageToFile(bitmap.cast(), path.as_ptr(), &png, null()),
+                        0
+                    );
+                    GdipDisposeImage(bitmap.cast());
+                }
+            }
+            shutdown();
+        }
+    }
 }
